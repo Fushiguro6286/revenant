@@ -1,0 +1,43 @@
+# NOTE: the Kiro config folder at the repo root must ALWAYS be committed (hackathon rule).
+# Never add it, or any folder inside it, to this file. tools/checks/test_repo_hygiene.py enforces this.
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+apps/graveyard/dist/
+playwright-report/
+test-results/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Raw, unredacted captures and redaction maps never belong in git (GRD-4)
+*.raw.rvc.jsonl
+*.redaction-map.json
+*.har
+
+# Home Assistant runtime state (only configuration.yaml is tracked)
+tools/homeassistant/config/*
+!tools/homeassistant/config/configuration.yaml
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.qodo/

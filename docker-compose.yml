@@ -1,0 +1,41 @@
+# Local stack. Every port is published on 127.0.0.1 only (GRD-3).
+#   docker compose up                              -> Mosquitto broker
+#   docker compose --profile app up                -> + API and Graveyard UI (Phase 4)
+#   docker compose --profile homeassistant up      -> + Home Assistant
+name: revenant
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    ports: ["127.0.0.1:1883:1883"]
+    volumes:
+      - ./tools/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/#", "-C", "1", "-W", "3"]
+      interval: 10s
+      retries: 3
+
+  # Phase 4 (.kiro/specs/graveyard-ui tasks 8 and 10): Dockerfiles do not exist yet.
+  api:
+    profiles: ["app"]
+    build: { context: ., dockerfile: services/api/Dockerfile }
+    env_file: [{ path: .env, required: false }]
+    environment:
+      MQTT_HOST: mosquitto
+      BIND_HOST: 0.0.0.0  # inside the container; published on host loopback below
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: [mosquitto]
+
+  graveyard:
+    profiles: ["app"]
+    build: { context: apps/graveyard }
+    ports: ["127.0.0.1:5173:80"]
+    depends_on: [api]
+
+  homeassistant:
+    profiles: ["homeassistant"]
+    image: ghcr.io/home-assistant/home-assistant:stable
+    volumes:
+      - ./tools/homeassistant/config:/config
+    ports: ["127.0.0.1:8123:8123"]
+    depends_on: [mosquitto]

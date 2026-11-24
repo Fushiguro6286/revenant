@@ -1,0 +1,58 @@
+[project]
+name = "revenant-workspace"
+version = "0.0.0"
+description = "REVENANT monorepo root (virtual). Real packages live in packages/ and services/."
+requires-python = ">=3.12"
+license = "Apache-2.0"
+dependencies = ["necro"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "hypothesis>=6.120",
+  "jsonschema>=4.23",
+  "pyyaml>=6.0",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "types-pyyaml",
+  "types-jsonschema",
+  "bandit[toml]>=1.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = ["packages/necro"]
+
+[tool.uv.sources]
+necro = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["packages/necro/tests", "tools/checks"]
+pythonpath = ["tools/checks"]
+addopts = "-q --strict-markers"
+markers = [
+  "prop(id): links a test to a spec correctness property, e.g. @pytest.mark.prop('PROP-CAP-2')",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["devices/ghostcorp/sealed", "recipes/*/server"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S"]
+ignore = ["S101"]  # asserts are fine in tests and self-checks
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S"]
+"tools/checks/**" = ["S603", "S607"]  # git subprocess calls with fixed args
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["packages/necro/src"]
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv", "node_modules"]

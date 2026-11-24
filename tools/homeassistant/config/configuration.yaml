@@ -1,0 +1,4 @@
+# Minimal Home Assistant config for the "toggle in Home Assistant" demo shot.
+# The MQTT broker can no longer be configured in YAML; pre-seeding the MQTT config entry
+# (broker: mosquitto, port 1883) is a Phase 4 task (see docs/KIRO_TODO.md).
+default_config:
