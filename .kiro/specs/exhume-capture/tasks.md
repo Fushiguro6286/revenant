@@ -41,4 +41,5 @@
   - _Requirements: CAP-5.1, CAP-5.2, GRD-5, GRD-6_
 
 - [ ] 10. `make capture SEED=7` runs GhostCorp and writes a valid, redacted capture to `captures/ghostcorp/`
+  - Call `Redactor.learn()` over all events before `redact()` (serials first seen in paths)
   - _Requirements: CAP-1.1, CAP-3.1_

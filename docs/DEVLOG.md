@@ -44,3 +44,18 @@ after reading kiro.dev docs; open questions are in `docs/KIRO_TODO.md`.
   no database. Updated the spec, the testing steering and `conftest.py`; added a `normalize_body`
   test covering empty vs JSON `null` bodies.
 - Tests: 27 passed under both `dev` and `demo` profiles; ruff, mypy strict, spec check clean.
+
+## 2026-11-25 · exhume-capture task 2: redaction (Kiro)
+
+- **Kiro IDE** built the redaction engine. First version ticked the task with a failing PROP-CAP-2
+  test; Claude Code's leak probe found 12 leaks (numeric GPS, camelCase keys, numeric serials,
+  serials in paths/client ids, cookie and token headers, PINs, map path traversal). Its tests only
+  planted secrets under key names the code already knew.
+- Round 2 (Kiro) fixed the leaks; round 3 (Kiro) fixed over-redaction (booleans and counters
+  turned into TOKEN placeholders), `None` paths becoming `""`, and same-event client id/topic
+  ordering.
+- Lesson for the write-up: property tests must generate the inputs the code does *not* expect;
+  an independent adversarial probe caught what Kiro's self-written properties missed.
+- Known limits documented in the spec: callers must run `learn()` first; generic `key`/`value`
+  fields rely on pattern detection; the CI verifier (task 3) is the backstop.
+- Tests: 49 passed (dev), capture suite green under `ci`; ruff, mypy strict, spec check clean.

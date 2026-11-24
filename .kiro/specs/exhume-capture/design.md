@@ -82,6 +82,11 @@ naming exactly that line number.
 - TLS handshake failure from the device: stop, `tomb.sealed`, keep what was captured so far.
 - Redaction map missing on a re-run: create a new map; placeholders then restart at `_1` and the
   header hash changes (documented, not an error).
+- Known redaction limits (2026-11-25 review): a serial that first appears in a path or topic is
+  only caught if `Redactor.learn(all_events)` ran first, so every capture pipeline MUST call
+  `learn()` before `redact()`. Values under generic keys such as `key` or `value` are not
+  redacted unless they match a pattern (JWT, high-entropy token, email, MAC, location). The CI
+  redaction verifier (task 3) is the backstop.
 
 ## Testing Strategy
 
