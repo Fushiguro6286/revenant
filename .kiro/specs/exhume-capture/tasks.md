@@ -7,11 +7,11 @@
   - _Requirements: CAP-1.1, CAP-1.2, CAP-1.3, CAP-1.4_
   - _Properties: PROP-CAP-1, PROP-CAP-5_
 
-- [ ] 2. Redaction engine
-  - [ ] 2.1 Secret generators for every placeholder type (Hypothesis strategies)
-  - [ ] 2.2 Write PROP-CAP-2 and PROP-CAP-3 as failing tests
-  - [ ] 2.3 Implement `Redactor` with typed detectors and a consistent value-to-placeholder map
-  - [ ] 2.4 Store the map under `~/.revenant/maps/`, write only its SHA-256 to the header
+- [x] 2. Redaction engine
+  - [x] 2.1 Secret generators for every placeholder type (Hypothesis strategies)
+  - [x] 2.2 Write PROP-CAP-2 and PROP-CAP-3 as failing tests
+  - [x] 2.3 Implement `Redactor` with typed detectors and a consistent value-to-placeholder map
+  - [x] 2.4 Store the map under `~/.revenant/maps/`, write only its SHA-256 to the header
   - _Requirements: CAP-3.1, CAP-3.2, CAP-3.3, GRD-4_
   - _Properties: PROP-CAP-2, PROP-CAP-3_
 
