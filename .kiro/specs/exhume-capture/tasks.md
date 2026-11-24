@@ -1,9 +1,9 @@
 # Implementation Plan: Exhume (capture)
 
-- [ ] 1. Capture reader and writer
-  - [ ] 1.1 Write PROP-CAP-1 and PROP-CAP-5 as failing Hypothesis tests
-  - [ ] 1.2 Implement `RvcWriter` and `read_rvc` with line-numbered `CaptureError`
-  - [ ] 1.3 JSON-or-base64 body normalization helper
+- [x] 1. Capture reader and writer
+  - [x] 1.1 Write PROP-CAP-1 and PROP-CAP-5 as failing Hypothesis tests
+  - [x] 1.2 Implement `RvcWriter` and `read_rvc` with line-numbered `CaptureError`
+  - [x] 1.3 JSON-or-base64 body normalization helper
   - _Requirements: CAP-1.1, CAP-1.2, CAP-1.3, CAP-1.4_
   - _Properties: PROP-CAP-1, PROP-CAP-5_
 
