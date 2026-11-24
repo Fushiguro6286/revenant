@@ -19,7 +19,7 @@ from typing import Any
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
-from necro.capture.io import CaptureError, RvcWriter, read_rvc
+from necro.capture.io import CaptureError, RvcWriter, normalize_body, read_rvc
 from necro.contracts.capture import (
     BinaryBody,
     CaptureEvent,
@@ -350,3 +350,18 @@ def test_duplicate_event_id_raises() -> None:
         with pytest.raises(CaptureError) as exc_info:
             read_rvc(path)
         assert "e000001" in str(exc_info.value)
+
+
+def test_normalize_body_distinguishes_empty_null_json_and_binary() -> None:
+    """CAP-1.4: empty -> None, JSON (including null) -> JsonBody, anything else -> BinaryBody."""
+    assert normalize_body(b"", "text/plain") is None
+    assert normalize_body(b"null", "application/json") == JsonBody(encoding="json", value=None)
+    assert normalize_body(b'{"a": 1}', "application/json") == JsonBody(
+        encoding="json", value={"a": 1}
+    )
+    raw = b"\xff\x00\x10"
+    assert normalize_body(raw, "application/octet-stream") == BinaryBody(
+        encoding="base64",
+        data=base64.b64encode(raw).decode("ascii"),
+        content_type="application/octet-stream",
+    )

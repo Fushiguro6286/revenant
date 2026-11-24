@@ -65,5 +65,5 @@ result.
 
 #### Acceptance Criteria
 
-1. **POL-6.1** THE SYSTEM SHALL register the Hypothesis profiles `dev`, `ci`, `nightly` and `demo`, where `demo` is derandomized and uses a fixed example database.
+1. **POL-6.1** THE SYSTEM SHALL register the Hypothesis profiles `dev`, `ci`, `nightly` and `demo`, where `demo` is derandomized with no example database, so every run tests the same inputs.
 2. **POL-6.2** THE SYSTEM SHALL select the profile from the `HYPOTHESIS_PROFILE` environment variable and record it in `proof.json`.

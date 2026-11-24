@@ -6,7 +6,9 @@ or missing. Finalize each one inside Kiro and tick it.
 
 ## Specs
 
-- [ ] **tasks.md syntax.** The docs do not show the checkbox format, sub-task numbering, how a task
+- [x] **tasks.md syntax.** Confirmed 2026-11-25: Kiro IDE ran exhume-capture task 1 from our
+  format and ticked `- [x]` on the task and its sub-tasks.
+  Original note: The docs do not show the checkbox format, sub-task numbering, how a task
   references requirements, or the optional-task marker. We use `- [ ] 1. Title`, `- [ ] 1.1 …`,
   `- [ ]* …` for optional, and `_Requirements: CAP-1.1_` / `_Properties: PROP-CAP-1_`. Open one spec
   in Kiro, check that the task list renders and the "Start task" buttons appear; if Kiro expects a

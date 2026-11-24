@@ -32,3 +32,15 @@ after reading kiro.dev docs; open questions are in `docs/KIRO_TODO.md`.
 - `make` is not installed on the lead's Windows machine; targets were verified by running their
   commands directly. CI (Ubuntu) runs `make check`.
 - Home Assistant MQTT pre-configuration needs a config-entry seed (Phase 4).
+
+## 2026-11-25 · Phase 1 start: first Kiro task
+
+- **Kiro IDE** ran `exhume-capture` task 1 (capture reader/writer + PROP-CAP-1/5) from our spec
+  format, which confirms Kiro accepts our tasks.md shape. Claude Code reviewed it and found 5 issues
+  (one confirmed bug: blank lines shifted reported line numbers); Kiro fixed them from a review
+  prompt.
+- **Spec correction (Claude Code):** POL-6.1 asked for a demo profile that is derandomized *and*
+  uses an example database. Hypothesis forbids that combination, so `demo` is now derandomized with
+  no database. Updated the spec, the testing steering and `conftest.py`; added a `normalize_body`
+  test covering empty vs JSON `null` bodies.
+- Tests: 27 passed under both `dev` and `demo` profiles; ruff, mypy strict, spec check clean.

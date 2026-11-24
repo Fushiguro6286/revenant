@@ -18,8 +18,8 @@ fileMatchPattern: ["**/tests/**", "**/test_*.py", "e2e/**", "**/*.test.ts", "**/
   ```
 
 - **Hypothesis profiles** (`HYPOTHESIS_PROFILE`): `dev` (fast, default locally), `ci` (moderate),
-  `nightly` (thorough), `demo` (derandomized + fixed example database so a video take is
-  reproducible). Registered once in a shared `conftest.py`.
+  `nightly` (thorough), `demo` (derandomized, no example database, so every video take tests
+  the same inputs; Hypothesis forbids combining the two). Registered once in a shared `conftest.py`.
 - **Stateful tests** use `RuleBasedStateMachine`; generate commands from inferred schemas
   (respect enums and ranges).
 - **Never** read `devices/ghostcorp/sealed/` from a test of inference code. Only the benchmark

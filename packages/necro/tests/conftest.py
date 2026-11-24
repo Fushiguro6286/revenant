@@ -3,7 +3,6 @@
 import os
 
 from hypothesis import HealthCheck, Phase, settings
-from hypothesis.database import DirectoryBasedExampleDatabase
 
 # Registered profiles -------------------------------------------------------
 settings.register_profile(
@@ -24,7 +23,7 @@ settings.register_profile(
 settings.register_profile(
     "demo",
     max_examples=50,
-    database=DirectoryBasedExampleDatabase(".hypothesis/demo"),
+    derandomize=True,  # implies database=None; same inputs on every run (POL-6.1)
     phases=[Phase.explicit, Phase.reuse, Phase.generate],
     suppress_health_check=[HealthCheck.too_slow],
 )
