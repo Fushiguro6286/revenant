@@ -1,0 +1,44 @@
+name: nightly-reverify
+
+on:
+  schedule:
+    - cron: "17 21 * * *"  # 02:47 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reverify:
+    runs-on: ubuntu-latest
+    env:
+      HYPOTHESIS_PROFILE: nightly
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Re-run every recipe's Proof of Life (no secrets needed)
+        run: make reverify
+
+  kiro-review:
+    needs: reverify
+    runs-on: ubuntu-latest
+    env:
+      KIRO_API_KEY: ${{ secrets.KIRO_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip without a Kiro credential
+        if: env.KIRO_API_KEY == ''
+        run: echo "::notice::KIRO_API_KEY not set; skipping headless Kiro review (PWR-5.2)"
+      - name: Install kiro-cli
+        if: env.KIRO_API_KEY != ''
+        run: |
+          curl -fsSL https://cli.kiro.dev/install | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Headless guardrail review
+        if: env.KIRO_API_KEY != ''
+        run: >
+          kiro-cli chat --v3 --no-interactive --trust-tools=read_file,grep_search
+          "Review recipes/ and packages/necro/src/necro/codegen against .kiro/steering/guardrails.md.
+          List every violation with file and line, or say 'No guardrail violations found.'"

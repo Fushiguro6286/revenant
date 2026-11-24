@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    env:
+      HYPOTHESIS_PROFILE: ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Lint, type-check, test
+        run: make check
+      - name: Contracts match models
+        run: uv run python -m necro.contracts.export --check
+      - name: Bandit
+        run: uv run bandit -c pyproject.toml -r packages -q
+      # Phase 1 adds: redaction verifier over captures/ and contracts/fixtures/ (CAP-3.4)
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip until the UI is scaffolded
+        if: hashFiles('apps/graveyard/package.json') == ''
+        run: echo "apps/graveyard not scaffolded yet (graveyard-ui task 1)"
+      - uses: pnpm/action-setup@v4
+        if: hashFiles('apps/graveyard/package.json') != ''
+        with:
+          package_json_file: apps/graveyard/package.json
+      - uses: actions/setup-node@v4
+        if: hashFiles('apps/graveyard/package.json') != ''
+        with:
+          node-version: 22
+      - name: Lint, type-check, build
+        if: hashFiles('apps/graveyard/package.json') != ''
+        working-directory: apps/graveyard
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm lint
+          pnpm typecheck
+          pnpm build
