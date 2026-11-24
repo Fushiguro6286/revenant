@@ -1,0 +1,96 @@
+{
+  "$id": "capture-header.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "device_label": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Device Label",
+      "type": "string"
+    },
+    "ended_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Ended At"
+    },
+    "kind": {
+      "const": "header",
+      "title": "Kind",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "pre-mortem",
+        "post-mortem"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "model": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Model",
+      "type": "string"
+    },
+    "owner_attested": {
+      "const": true,
+      "title": "Owner Attested",
+      "type": "boolean"
+    },
+    "redaction_map_sha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Redaction Map Sha256"
+    },
+    "rvc_version": {
+      "const": 1,
+      "title": "Rvc Version",
+      "type": "integer"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "tool_version": {
+      "title": "Tool Version",
+      "type": "string"
+    },
+    "vendor": {
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Vendor",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "rvc_version",
+    "device_label",
+    "vendor",
+    "model",
+    "mode",
+    "owner_attested",
+    "tool_version",
+    "started_at"
+  ],
+  "title": "CaptureHeader",
+  "type": "object"
+}

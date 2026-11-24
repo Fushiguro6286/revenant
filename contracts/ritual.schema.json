@@ -1,0 +1,93 @@
+{
+  "$id": "ritual.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "finished_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finished At"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "llm_backend": {
+      "enum": [
+        "bedrock",
+        "anthropic",
+        "replay",
+        "none"
+      ],
+      "title": "Llm Backend",
+      "type": "string"
+    },
+    "seed": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Seed"
+    },
+    "stage": {
+      "anyOf": [
+        {
+          "enum": [
+            "exhume",
+            "decipher",
+            "prove",
+            "resurrect"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stage"
+    },
+    "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "running",
+        "alive",
+        "seance",
+        "sealed",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "tomb_id": {
+      "title": "Tomb Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "tomb_id",
+    "status",
+    "started_at",
+    "llm_backend"
+  ],
+  "title": "Ritual",
+  "type": "object"
+}

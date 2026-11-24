@@ -1,0 +1,33 @@
+{
+  "$id": "health.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "demo_mode": {
+      "title": "Demo Mode",
+      "type": "boolean"
+    },
+    "llm_backend": {
+      "enum": [
+        "bedrock",
+        "anthropic",
+        "replay",
+        "none"
+      ],
+      "title": "Llm Backend",
+      "type": "string"
+    },
+    "status": {
+      "const": "ok",
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "demo_mode",
+    "llm_backend"
+  ],
+  "title": "Health",
+  "type": "object"
+}

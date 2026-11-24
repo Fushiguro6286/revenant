@@ -1,0 +1,98 @@
+{
+  "grave_version": 1,
+  "device": { "vendor": "GhostCorp", "model": "SpecterBulb", "label": "Porch lamp" },
+  "mode": "pre-mortem",
+  "transports": ["http", "mqtt"],
+  "endpoints": [
+    { "id": "ep-register", "transport": "http", "template": "/v2/register", "method": "POST", "params": [],
+      "provenance": { "event_ids": ["e000001", "e000002"], "confidence": 0.9 } },
+    { "id": "ep-command", "transport": "http", "template": "/v2/devices/{serial}/command", "method": "POST", "params": ["serial"],
+      "provenance": { "event_ids": ["e000007", "e000010"], "confidence": 0.85 } },
+    { "id": "ep-state", "transport": "http", "template": "/v2/devices/{serial}/state", "method": "GET", "params": ["serial"],
+      "provenance": { "event_ids": ["e000013", "e000014"], "confidence": 0.85 } },
+    { "id": "ep-hb", "transport": "mqtt", "template": "gc/{serial}/hb", "params": ["serial"],
+      "provenance": { "event_ids": ["e000005", "e000011"], "confidence": 0.95 } },
+    { "id": "ep-hb-ack", "transport": "mqtt", "template": "gc/{serial}/hb/ack", "params": ["serial"],
+      "provenance": { "event_ids": ["e000006", "e000012"], "confidence": 0.95 } },
+    { "id": "ep-cmd", "transport": "mqtt", "template": "gc/{serial}/cmd", "params": ["serial"],
+      "provenance": { "event_ids": ["e000004", "e000008"], "confidence": 0.9 } },
+    { "id": "ep-cmd-ack", "transport": "mqtt", "template": "gc/{serial}/cmd/ack", "params": ["serial"],
+      "provenance": { "event_ids": ["e000009"], "confidence": 0.7 } }
+  ],
+  "message_types": [
+    { "id": "mt-register-req", "endpoint_id": "ep-register", "direction": "device->cloud", "key_set": ["fw", "mac", "serial"],
+      "body_schema": { "type": "object", "properties": { "serial": { "type": "string" }, "fw": { "type": "string", "enum": ["1.4.2"] }, "mac": { "type": "string" } }, "required": ["serial", "fw", "mac"] },
+      "sample_count": 1, "provenance": { "event_ids": ["e000001"], "confidence": 0.6 } },
+    { "id": "mt-register-resp", "endpoint_id": "ep-register", "direction": "cloud->device", "key_set": ["heartbeat_s", "server_time", "token"],
+      "body_schema": { "type": "object", "properties": { "token": { "type": "string" }, "heartbeat_s": { "type": "integer", "enum": [30] }, "server_time": { "type": "integer", "format": "epoch_s" } }, "required": ["token", "heartbeat_s", "server_time"] },
+      "sample_count": 1, "provenance": { "event_ids": ["e000002"], "confidence": 0.6 } },
+    { "id": "mt-hb", "endpoint_id": "ep-hb", "direction": "device->cloud", "key_set": ["bri", "power", "seq", "ts"],
+      "body_schema": { "type": "object", "properties": { "seq": { "type": "integer", "minimum": 1 }, "ts": { "type": "integer", "format": "epoch_s" }, "power": { "type": "boolean" }, "bri": { "type": "integer", "minimum": 0, "maximum": 100 } }, "required": ["seq", "ts", "power", "bri"] },
+      "sample_count": 2, "provenance": { "event_ids": ["e000005", "e000011"], "confidence": 0.8 } },
+    { "id": "mt-hb-ack", "endpoint_id": "ep-hb-ack", "direction": "cloud->device", "key_set": ["ok", "seq", "srv_ts"],
+      "body_schema": { "type": "object", "properties": { "seq": { "type": "integer" }, "ok": { "type": "boolean", "enum": [true] }, "srv_ts": { "type": "integer", "format": "epoch_s" } }, "required": ["seq", "ok", "srv_ts"] },
+      "sample_count": 2, "provenance": { "event_ids": ["e000006", "e000012"], "confidence": 0.8 } },
+    { "id": "mt-command-req", "endpoint_id": "ep-command", "direction": "app->cloud", "key_set": ["power"],
+      "body_schema": { "type": "object", "properties": { "power": { "type": "boolean" } }, "required": ["power"] },
+      "sample_count": 1, "provenance": { "event_ids": ["e000007"], "confidence": 0.6 } },
+    { "id": "mt-command-resp", "endpoint_id": "ep-command", "direction": "cloud->app", "key_set": ["accepted"],
+      "body_schema": { "type": "object", "properties": { "accepted": { "type": "boolean", "enum": [true] } }, "required": ["accepted"] },
+      "sample_count": 1, "provenance": { "event_ids": ["e000010"], "confidence": 0.6 } },
+    { "id": "mt-cmd", "endpoint_id": "ep-cmd", "direction": "cloud->device", "key_set": ["nonce", "set"],
+      "body_schema": { "type": "object", "properties": { "nonce": { "type": "string", "format": "hex" }, "set": { "type": "object", "properties": { "power": { "type": "boolean" } } } }, "required": ["nonce", "set"] },
+      "sample_count": 1, "provenance": { "event_ids": ["e000008"], "confidence": 0.6 } },
+    { "id": "mt-cmd-ack", "endpoint_id": "ep-cmd-ack", "direction": "device->cloud", "key_set": ["applied", "nonce"],
+      "body_schema": { "type": "object", "properties": { "nonce": { "type": "string", "format": "hex" }, "applied": { "type": "boolean" } }, "required": ["nonce", "applied"] },
+      "sample_count": 1, "provenance": { "event_ids": ["e000009"], "confidence": 0.6 } },
+    { "id": "mt-state-req", "endpoint_id": "ep-state", "direction": "app->cloud", "key_set": [],
+      "body_schema": { "type": "null" },
+      "sample_count": 1, "provenance": { "event_ids": ["e000013"], "confidence": 0.6 } },
+    { "id": "mt-state-resp", "endpoint_id": "ep-state", "direction": "cloud->app", "key_set": ["bri", "last_seen", "online", "power"],
+      "body_schema": { "type": "object", "properties": { "power": { "type": "boolean" }, "bri": { "type": "integer" }, "online": { "type": "boolean" }, "last_seen": { "type": "string", "format": "iso8601" } }, "required": ["power", "bri", "online", "last_seen"] },
+      "sample_count": 1, "provenance": { "event_ids": ["e000014"], "confidence": 0.6 } }
+  ],
+  "response_rules": [
+    { "request_type": "mt-register-req", "response_type": "mt-register-resp", "fields": [
+      { "kind": "volatile", "path": "body.token", "format": "token", "provenance": { "event_ids": ["e000002"], "confidence": 0.6 } },
+      { "kind": "constant", "path": "body.heartbeat_s", "value": 30, "provenance": { "event_ids": ["e000002"], "confidence": 0.5 } },
+      { "kind": "volatile", "path": "body.server_time", "format": "epoch_s", "provenance": { "event_ids": ["e000002"], "confidence": 0.7 } }
+    ] },
+    { "request_type": "mt-hb", "response_type": "mt-hb-ack", "fields": [
+      { "kind": "echo", "path": "payload.seq", "source": "request.payload.seq", "provenance": { "event_ids": ["e000005", "e000006", "e000011", "e000012"], "confidence": 0.9 } },
+      { "kind": "constant", "path": "payload.ok", "value": true, "provenance": { "event_ids": ["e000006", "e000012"], "confidence": 0.8 } },
+      { "kind": "volatile", "path": "payload.srv_ts", "format": "epoch_s", "provenance": { "event_ids": ["e000006", "e000012"], "confidence": 0.85 } }
+    ] },
+    { "request_type": "mt-command-req", "response_type": "mt-cmd", "fields": [
+      { "kind": "volatile", "path": "payload.nonce", "format": "hex", "provenance": { "event_ids": ["e000008"], "confidence": 0.6 } },
+      { "kind": "echo", "path": "payload.set.power", "source": "request.body.power", "provenance": { "event_ids": ["e000007", "e000008"], "confidence": 0.6 } }
+    ] },
+    { "request_type": "mt-command-req", "response_type": "mt-command-resp", "fields": [
+      { "kind": "constant", "path": "body.accepted", "value": true, "provenance": { "event_ids": ["e000010"], "confidence": 0.5 } }
+    ] },
+    { "request_type": "mt-state-req", "response_type": "mt-state-resp", "fields": [
+      { "kind": "state", "path": "body.power", "var": "power", "provenance": { "event_ids": ["e000008", "e000014"], "confidence": 0.7 } },
+      { "kind": "state", "path": "body.bri", "var": "brightness", "provenance": { "event_ids": ["e000011", "e000014"], "confidence": 0.5 } },
+      { "kind": "constant", "path": "body.online", "value": true, "provenance": { "event_ids": ["e000014"], "confidence": 0.5 } },
+      { "kind": "volatile", "path": "body.last_seen", "format": "iso8601", "provenance": { "event_ids": ["e000014"], "confidence": 0.7 } }
+    ] }
+  ],
+  "state_vars": [
+    { "name": "power", "json_type": "boolean", "values_seen": [false, true],
+      "set_by": [{ "message_type": "mt-cmd", "path": "payload.set.power" }],
+      "reported_by": [{ "message_type": "mt-hb", "path": "payload.power" }, { "message_type": "mt-state-resp", "path": "body.power" }],
+      "provenance": { "event_ids": ["e000005", "e000008", "e000011", "e000014"], "confidence": 0.8 } },
+    { "name": "brightness", "json_type": "integer", "values_seen": [40],
+      "set_by": [],
+      "reported_by": [{ "message_type": "mt-hb", "path": "payload.bri" }, { "message_type": "mt-state-resp", "path": "body.bri" }],
+      "provenance": { "event_ids": ["e000005", "e000011", "e000014"], "confidence": 0.4 } }
+  ],
+  "timing": { "heartbeat_interval_s": 30.0, "retry_backoff_s": [],
+    "provenance": { "event_ids": ["e000005", "e000011"], "confidence": 0.7 } },
+  "semantics": { "source": "llm", "llm_backend": "replay",
+    "field_meanings": { "mt-hb.payload.bri": "brightness percent", "mt-hb.payload.power": "lamp on/off" },
+    "ha_entity": "light", "units": { "mt-hb.payload.bri": "%" } },
+  "split": { "train_events": 14, "heldout_events": 2, "heldout_from": "2026-11-24T10:01:01.000Z" },
+  "unknowns": [
+    { "message_type": "mt-register-req", "path": "body.fw", "reason": "seen with a single value; meaning unclear" }
+  ]
+}

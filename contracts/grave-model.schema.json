@@ -1,0 +1,724 @@
+{
+  "$defs": {
+    "ConstantRule": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "constant",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "path",
+        "provenance",
+        "kind",
+        "value"
+      ],
+      "title": "ConstantRule",
+      "type": "object"
+    },
+    "DerivedRule": {
+      "additionalProperties": false,
+      "properties": {
+        "expr": {
+          "title": "Expr",
+          "type": "string"
+        },
+        "kind": {
+          "const": "derived",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "path",
+        "provenance",
+        "kind",
+        "expr"
+      ],
+      "title": "DerivedRule",
+      "type": "object"
+    },
+    "Device": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "model": {
+          "title": "Model",
+          "type": "string"
+        },
+        "vendor": {
+          "title": "Vendor",
+          "type": "string"
+        }
+      },
+      "required": [
+        "vendor",
+        "model",
+        "label"
+      ],
+      "title": "Device",
+      "type": "object"
+    },
+    "EchoRule": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "echo",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "provenance",
+        "kind",
+        "source"
+      ],
+      "title": "EchoRule",
+      "type": "object"
+    },
+    "Endpoint": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "params": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Params",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "template": {
+          "title": "Template",
+          "type": "string"
+        },
+        "transport": {
+          "enum": [
+            "http",
+            "mqtt"
+          ],
+          "title": "Transport",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "transport",
+        "template",
+        "provenance"
+      ],
+      "title": "Endpoint",
+      "type": "object"
+    },
+    "FieldRef": {
+      "additionalProperties": false,
+      "properties": {
+        "message_type": {
+          "title": "Message Type",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message_type",
+        "path"
+      ],
+      "title": "FieldRef",
+      "type": "object"
+    },
+    "MessageType": {
+      "additionalProperties": false,
+      "properties": {
+        "body_schema": {
+          "additionalProperties": true,
+          "title": "Body Schema",
+          "type": "object"
+        },
+        "direction": {
+          "enum": [
+            "device->cloud",
+            "cloud->device",
+            "app->cloud",
+            "cloud->app"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "endpoint_id": {
+          "title": "Endpoint Id",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "key_set": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Key Set",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "sample_count": {
+          "minimum": 1,
+          "title": "Sample Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "endpoint_id",
+        "direction",
+        "key_set",
+        "body_schema",
+        "sample_count",
+        "provenance"
+      ],
+      "title": "MessageType",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "event_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Event Ids",
+          "type": "array"
+        },
+        "source": {
+          "default": "observed",
+          "enum": [
+            "observed",
+            "seance",
+            "llm"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "event_ids",
+        "confidence"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "ResponseRule": {
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/ConstantRule",
+                "derived": "#/$defs/DerivedRule",
+                "echo": "#/$defs/EchoRule",
+                "state": "#/$defs/StateRule",
+                "unknown": "#/$defs/UnknownRule",
+                "volatile": "#/$defs/VolatileRule"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ConstantRule"
+              },
+              {
+                "$ref": "#/$defs/EchoRule"
+              },
+              {
+                "$ref": "#/$defs/StateRule"
+              },
+              {
+                "$ref": "#/$defs/VolatileRule"
+              },
+              {
+                "$ref": "#/$defs/DerivedRule"
+              },
+              {
+                "$ref": "#/$defs/UnknownRule"
+              }
+            ]
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "request_type": {
+          "title": "Request Type",
+          "type": "string"
+        },
+        "response_type": {
+          "title": "Response Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_type",
+        "response_type",
+        "fields"
+      ],
+      "title": "ResponseRule",
+      "type": "object"
+    },
+    "Semantics": {
+      "additionalProperties": false,
+      "properties": {
+        "field_meanings": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Field Meanings",
+          "type": "object"
+        },
+        "ha_entity": {
+          "anyOf": [
+            {
+              "enum": [
+                "light",
+                "switch",
+                "sensor",
+                "fan"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ha Entity"
+        },
+        "llm_backend": {
+          "anyOf": [
+            {
+              "enum": [
+                "bedrock",
+                "anthropic",
+                "replay",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Llm Backend"
+        },
+        "source": {
+          "enum": [
+            "llm",
+            "user"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "units": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Units",
+          "type": "object"
+        }
+      },
+      "required": [
+        "source"
+      ],
+      "title": "Semantics",
+      "type": "object"
+    },
+    "Split": {
+      "additionalProperties": false,
+      "properties": {
+        "heldout_events": {
+          "minimum": 0,
+          "title": "Heldout Events",
+          "type": "integer"
+        },
+        "heldout_from": {
+          "format": "date-time",
+          "title": "Heldout From",
+          "type": "string"
+        },
+        "train_events": {
+          "minimum": 0,
+          "title": "Train Events",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "train_events",
+        "heldout_events",
+        "heldout_from"
+      ],
+      "title": "Split",
+      "type": "object"
+    },
+    "StateRule": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "state",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "var": {
+          "title": "Var",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "provenance",
+        "kind",
+        "var"
+      ],
+      "title": "StateRule",
+      "type": "object"
+    },
+    "StateVar": {
+      "additionalProperties": false,
+      "properties": {
+        "json_type": {
+          "enum": [
+            "boolean",
+            "integer",
+            "number",
+            "string"
+          ],
+          "title": "Json Type",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "reported_by": {
+          "items": {
+            "$ref": "#/$defs/FieldRef"
+          },
+          "title": "Reported By",
+          "type": "array"
+        },
+        "set_by": {
+          "items": {
+            "$ref": "#/$defs/FieldRef"
+          },
+          "title": "Set By",
+          "type": "array"
+        },
+        "values_seen": {
+          "items": {},
+          "title": "Values Seen",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "json_type",
+        "provenance"
+      ],
+      "title": "StateVar",
+      "type": "object"
+    },
+    "Timing": {
+      "additionalProperties": false,
+      "properties": {
+        "heartbeat_interval_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Heartbeat Interval S"
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "retry_backoff_s": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Retry Backoff S",
+          "type": "array"
+        }
+      },
+      "title": "Timing",
+      "type": "object"
+    },
+    "Unknown": {
+      "additionalProperties": false,
+      "properties": {
+        "message_type": {
+          "title": "Message Type",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "message_type",
+        "path",
+        "reason"
+      ],
+      "title": "Unknown",
+      "type": "object"
+    },
+    "UnknownRule": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "unknown",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "path",
+        "provenance",
+        "kind"
+      ],
+      "title": "UnknownRule",
+      "type": "object"
+    },
+    "VolatileRule": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "enum": [
+            "uuid",
+            "epoch_s",
+            "epoch_ms",
+            "iso8601",
+            "hex",
+            "base64",
+            "token",
+            "int",
+            "opaque"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "kind": {
+          "const": "volatile",
+          "title": "Kind",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "path",
+        "provenance",
+        "kind",
+        "format"
+      ],
+      "title": "VolatileRule",
+      "type": "object"
+    }
+  },
+  "$id": "grave-model.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "device": {
+      "$ref": "#/$defs/Device"
+    },
+    "endpoints": {
+      "items": {
+        "$ref": "#/$defs/Endpoint"
+      },
+      "title": "Endpoints",
+      "type": "array"
+    },
+    "grave_version": {
+      "const": 1,
+      "title": "Grave Version",
+      "type": "integer"
+    },
+    "message_types": {
+      "items": {
+        "$ref": "#/$defs/MessageType"
+      },
+      "title": "Message Types",
+      "type": "array"
+    },
+    "mode": {
+      "enum": [
+        "pre-mortem",
+        "post-mortem"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "response_rules": {
+      "items": {
+        "$ref": "#/$defs/ResponseRule"
+      },
+      "title": "Response Rules",
+      "type": "array"
+    },
+    "semantics": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Semantics"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "split": {
+      "$ref": "#/$defs/Split"
+    },
+    "state_vars": {
+      "items": {
+        "$ref": "#/$defs/StateVar"
+      },
+      "title": "State Vars",
+      "type": "array"
+    },
+    "timing": {
+      "$ref": "#/$defs/Timing"
+    },
+    "transports": {
+      "items": {
+        "enum": [
+          "http",
+          "mqtt"
+        ],
+        "type": "string"
+      },
+      "title": "Transports",
+      "type": "array"
+    },
+    "unknowns": {
+      "items": {
+        "$ref": "#/$defs/Unknown"
+      },
+      "title": "Unknowns",
+      "type": "array"
+    }
+  },
+  "required": [
+    "grave_version",
+    "device",
+    "mode",
+    "transports",
+    "endpoints",
+    "message_types",
+    "response_rules",
+    "state_vars",
+    "timing",
+    "split"
+  ],
+  "title": "GraveModel",
+  "type": "object"
+}

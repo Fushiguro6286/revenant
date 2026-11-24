@@ -1,0 +1,16 @@
+[
+  { "id": "ghostcorp-specterbulb", "label": "Porch lamp", "vendor": "GhostCorp", "model": "SpecterBulb", "source": "ghostcorp", "state": "alive",
+    "died": "2026-11-24", "cause_of_death": "GhostCorp shut down its cloud", "seed": 7,
+    "proof": { "passed": 5, "total": 5, "mutation_killed": 47, "mutation_total": 50 } },
+  { "id": "ghostcorp-seed-1337", "label": "Hallway lamp", "vendor": "GhostCorp", "model": "SpecterBulb (variant 1337)", "source": "ghostcorp", "state": "dead",
+    "died": "2026-11-20", "cause_of_death": "Cloud servers switched off", "seed": 1337 },
+  { "id": "ghostcorp-seed-42", "label": "Desk lamp", "vendor": "GhostCorp", "model": "SpecterBulb (variant 42)", "source": "ghostcorp", "state": "resurrecting",
+    "died": "2026-11-22", "cause_of_death": "Cloud servers switched off", "seed": 42 },
+  { "id": "real-wifi-plug", "label": "A $15 Wi-Fi plug", "vendor": "Unnamed vendor", "model": "Wi-Fi plug", "source": "real", "state": "living",
+    "cause_of_death": "Still alive: save its soul before the company dies" },
+  { "id": "community-energy-monitor", "label": "Energy monitor", "vendor": "Community-documented vendor", "model": "Energy monitor", "source": "community", "state": "seance",
+    "died": "2024-06-30", "cause_of_death": "Vendor cloud discontinued",
+    "proof": { "passed": 3, "total": 3 } },
+  { "id": "sealed-camera", "label": "Doorbell camera", "vendor": "Unnamed vendor", "model": "Camera", "source": "real", "state": "sealed",
+    "sealed_reason": "This device checks its cloud's TLS certificate and rejected ours. REVENANT does not bypass certificate checks, so this tomb stays sealed." }
+]

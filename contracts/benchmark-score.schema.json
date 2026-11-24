@@ -1,0 +1,44 @@
+{
+  "$id": "benchmark-score.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "field_class_accuracy": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Field Class Accuracy",
+      "type": "number"
+    },
+    "replay_pass_rate": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Replay Pass Rate",
+      "type": "number"
+    },
+    "seed": {
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "template_accuracy": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Template Accuracy",
+      "type": "number"
+    },
+    "time_to_resurrect_ms": {
+      "minimum": 0,
+      "title": "Time To Resurrect Ms",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "seed",
+    "template_accuracy",
+    "field_class_accuracy",
+    "replay_pass_rate",
+    "time_to_resurrect_ms"
+  ],
+  "title": "BenchmarkScore",
+  "type": "object"
+}

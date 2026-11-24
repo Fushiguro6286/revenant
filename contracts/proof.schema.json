@@ -1,0 +1,320 @@
+{
+  "$defs": {
+    "Counterexample": {
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "shrunk": {
+          "title": "Shrunk"
+        }
+      },
+      "required": [
+        "shrunk",
+        "message"
+      ],
+      "title": "Counterexample",
+      "type": "object"
+    },
+    "Coverage": {
+      "additionalProperties": false,
+      "properties": {
+        "fields_exercised": {
+          "minimum": 0,
+          "title": "Fields Exercised",
+          "type": "integer"
+        },
+        "fields_total": {
+          "minimum": 0,
+          "title": "Fields Total",
+          "type": "integer"
+        },
+        "request_types_exercised": {
+          "minimum": 0,
+          "title": "Request Types Exercised",
+          "type": "integer"
+        },
+        "request_types_total": {
+          "minimum": 0,
+          "title": "Request Types Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "request_types_total",
+        "request_types_exercised",
+        "fields_total",
+        "fields_exercised"
+      ],
+      "title": "Coverage",
+      "type": "object"
+    },
+    "Mutation": {
+      "additionalProperties": false,
+      "properties": {
+        "killed": {
+          "minimum": 0,
+          "title": "Killed",
+          "type": "integer"
+        },
+        "survivors": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Survivors",
+          "type": "array"
+        },
+        "total": {
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "killed",
+        "total"
+      ],
+      "title": "Mutation",
+      "type": "object"
+    },
+    "PropertyResult": {
+      "additionalProperties": false,
+      "properties": {
+        "counterexample": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Counterexample"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "examples_run": {
+          "minimum": 0,
+          "title": "Examples Run",
+          "type": "integer"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "replay",
+            "stateful",
+            "device-loop",
+            "device-progress"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "requirement_ids": {
+          "items": {
+            "pattern": "^REQ-[A-Z0-9]+-[0-9]+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Requirement Ids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "error",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "requirement_ids",
+        "kind",
+        "status",
+        "examples_run",
+        "duration_ms"
+      ],
+      "title": "PropertyResult",
+      "type": "object"
+    },
+    "RequirementResult": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^REQ-[A-Z0-9]+-[0-9]+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "property_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Property Ids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "proven",
+            "failed",
+            "unproven"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "status",
+        "property_ids"
+      ],
+      "title": "RequirementResult",
+      "type": "object"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "properties": {
+        "passed": {
+          "minimum": 0,
+          "title": "Passed",
+          "type": "integer"
+        },
+        "total": {
+          "minimum": 0,
+          "title": "Total",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "passed",
+        "total"
+      ],
+      "title": "Summary",
+      "type": "object"
+    }
+  },
+  "$id": "proof.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "confidence": {
+      "enum": [
+        "replay-proven",
+        "seance-reconstructed"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "coverage": {
+      "$ref": "#/$defs/Coverage"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "hypothesis_profile": {
+      "enum": [
+        "dev",
+        "ci",
+        "nightly",
+        "demo"
+      ],
+      "title": "Hypothesis Profile",
+      "type": "string"
+    },
+    "llm_backend": {
+      "enum": [
+        "bedrock",
+        "anthropic",
+        "replay",
+        "none"
+      ],
+      "title": "Llm Backend",
+      "type": "string"
+    },
+    "mutation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Mutation"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "proof_version": {
+      "const": 1,
+      "title": "Proof Version",
+      "type": "integer"
+    },
+    "properties": {
+      "items": {
+        "$ref": "#/$defs/PropertyResult"
+      },
+      "title": "Properties",
+      "type": "array"
+    },
+    "recipe_id": {
+      "title": "Recipe Id",
+      "type": "string"
+    },
+    "requirements": {
+      "items": {
+        "$ref": "#/$defs/RequirementResult"
+      },
+      "title": "Requirements",
+      "type": "array"
+    },
+    "summary": {
+      "$ref": "#/$defs/Summary"
+    }
+  },
+  "required": [
+    "proof_version",
+    "recipe_id",
+    "generated_at",
+    "confidence",
+    "hypothesis_profile",
+    "llm_backend",
+    "requirements",
+    "properties",
+    "coverage",
+    "summary"
+  ],
+  "title": "Proof",
+  "type": "object"
+}

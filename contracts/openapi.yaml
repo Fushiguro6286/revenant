@@ -1,0 +1,187 @@
+openapi: 3.1.0
+info:
+  title: REVENANT ritual API
+  version: 0.0.0
+  description: >
+    Orchestrator API used by the Graveyard UI (spec: .kiro/specs/graveyard-ui, UI-1).
+    Schemas are generated from packages/necro/src/necro/contracts; do not edit the
+    *.schema.json files by hand (run `make contracts`).
+servers:
+  - url: http://127.0.0.1:8000
+paths:
+  /health:
+    get:
+      operationId: health
+      responses:
+        "200":
+          description: Service is up.
+          content:
+            application/json:
+              schema: { $ref: "./health.schema.json" }
+  /api/tombs:
+    get:
+      operationId: listTombs
+      responses:
+        "200":
+          description: Every known device, in any state.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "./tomb.schema.json" }
+  /api/tombs/{tomb_id}:
+    parameters:
+      - { name: tomb_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getTomb
+      responses:
+        "200":
+          description: One tomb.
+          content:
+            application/json:
+              schema: { $ref: "./tomb.schema.json" }
+        "404": { description: No such tomb. }
+  /api/tombs/{tomb_id}/grave:
+    parameters:
+      - { name: tomb_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getGraveModel
+      responses:
+        "200":
+          description: The inferred protocol.
+          content:
+            application/json:
+              schema: { $ref: "./grave-model.schema.json" }
+        "404": { description: Not deciphered yet. }
+  /api/tombs/{tomb_id}/epitaph:
+    parameters:
+      - { name: tomb_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getEpitaph
+      responses:
+        "200":
+          description: The EARS spec for this device.
+          content:
+            text/markdown:
+              schema: { type: string }
+        "404": { description: Not deciphered yet. }
+  /api/tombs/{tomb_id}/proof:
+    parameters:
+      - { name: tomb_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getProof
+      responses:
+        "200":
+          description: Latest Proof of Life results.
+          content:
+            application/json:
+              schema: { $ref: "./proof.schema.json" }
+        "404": { description: Not proven yet. }
+  /api/tombs/{tomb_id}/break:
+    parameters:
+      - { name: tomb_id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: breakIt
+      description: Apply a named mutation to the generated server and re-run the proof (POL-5.1).
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                mutation: { type: string, default: "drop-echo:payload.seq" }
+      responses:
+        "202":
+          description: Proof re-run started.
+          content:
+            application/json:
+              schema: { $ref: "./ritual.schema.json" }
+  /api/tombs/{tomb_id}/regenerate:
+    parameters:
+      - { name: tomb_id, in: path, required: true, schema: { type: string } }
+    post:
+      operationId: regenerate
+      description: Regenerate the server from the Grave Model and re-run the proof (POL-5.3).
+      responses:
+        "202":
+          description: Regeneration started.
+          content:
+            application/json:
+              schema: { $ref: "./ritual.schema.json" }
+  /api/rituals:
+    post:
+      operationId: startRitual
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "./ritual-request.schema.json" }
+      responses:
+        "202":
+          description: Ritual started; follow /api/rituals/{id}/events.
+          content:
+            application/json:
+              schema: { $ref: "./ritual.schema.json" }
+        "422": { description: Invalid request. }
+  /api/rituals/{ritual_id}:
+    parameters:
+      - { name: ritual_id, in: path, required: true, schema: { type: string } }
+    get:
+      operationId: getRitual
+      responses:
+        "200":
+          description: Ritual status.
+          content:
+            application/json:
+              schema: { $ref: "./ritual.schema.json" }
+  /api/rituals/{ritual_id}/events:
+    parameters:
+      - { name: ritual_id, in: path, required: true, schema: { type: string } }
+      - { name: Last-Event-ID, in: header, required: false, schema: { type: string } }
+    get:
+      operationId: streamRitualEvents
+      description: >
+        Server-Sent Events. Each message is `id: <seq>`, `event: <type>`, `data: <JSON>` where the
+        JSON conforms to ritual-event.schema.json. Reconnecting with Last-Event-ID resumes after
+        that seq with no gaps or duplicates (UI-1.2).
+      responses:
+        "200":
+          description: Event stream.
+          content:
+            text/event-stream:
+              schema: { $ref: "./ritual-event.schema.json" }
+  /api/zoo/{seed}/score:
+    parameters:
+      - { name: seed, in: path, required: true, schema: { type: integer, minimum: 0 } }
+    get:
+      operationId: getZooScore
+      description: Blind-benchmark score of a finished Ghost Zoo ritual against sealed truth (ZOO-4).
+      responses:
+        "200":
+          description: Score.
+          content:
+            application/json:
+              schema: { $ref: "./benchmark-score.schema.json" }
+        "404": { description: Seed not resurrected yet. }
+  /api/captures:
+    post:
+      operationId: uploadCapture
+      description: >
+        Upload a redacted .rvc.jsonl. Limited to MAX_UPLOAD_BYTES, schema-validated and processed
+        in memory (UI-4.2, GRD-6). This never starts a network capture.
+      requestBody:
+        required: true
+        content:
+          application/x-ndjson:
+            schema: { type: string }
+      responses:
+        "201":
+          description: Capture accepted; a new tomb was created.
+          content:
+            application/json:
+              schema: { $ref: "./tomb.schema.json" }
+        "403": { description: Uploads disabled in this deployment. }
+        "413": { description: Too large. }
+        "422": { description: Not a valid capture (line number in detail). }

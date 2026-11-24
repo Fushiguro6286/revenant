@@ -1,0 +1,401 @@
+{
+  "$defs": {
+    "BinaryBody": {
+      "additionalProperties": false,
+      "properties": {
+        "content_type": {
+          "title": "Content Type",
+          "type": "string"
+        },
+        "data": {
+          "title": "Data",
+          "type": "string"
+        },
+        "encoding": {
+          "const": "base64",
+          "title": "Encoding",
+          "type": "string"
+        }
+      },
+      "required": [
+        "encoding",
+        "data",
+        "content_type"
+      ],
+      "title": "BinaryBody",
+      "type": "object"
+    },
+    "HttpEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "annotation": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Annotation"
+        },
+        "direction": {
+          "enum": [
+            "device->cloud",
+            "cloud->device",
+            "app->cloud",
+            "cloud->app"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "http": {
+          "$ref": "#/$defs/HttpMessage"
+        },
+        "id": {
+          "pattern": "^e[0-9]{6,}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "event",
+          "title": "Kind",
+          "type": "string"
+        },
+        "peer": {
+          "minLength": 1,
+          "title": "Peer",
+          "type": "string"
+        },
+        "transport": {
+          "const": "http",
+          "title": "Transport",
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "ts",
+        "direction",
+        "peer",
+        "transport",
+        "http"
+      ],
+      "title": "HttpEvent",
+      "type": "object"
+    },
+    "HttpMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "body": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "base64": "#/$defs/BinaryBody",
+                  "json": "#/$defs/JsonBody"
+                },
+                "propertyName": "encoding"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/JsonBody"
+                },
+                {
+                  "$ref": "#/$defs/BinaryBody"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Body"
+        },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Headers",
+          "type": "object"
+        },
+        "method": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "pair_id": {
+          "minLength": 1,
+          "title": "Pair Id",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "query": {
+          "additionalProperties": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Query",
+          "type": "object"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "maximum": 599,
+              "minimum": 100,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        }
+      },
+      "required": [
+        "pair_id"
+      ],
+      "title": "HttpMessage",
+      "type": "object"
+    },
+    "JsonBody": {
+      "additionalProperties": false,
+      "properties": {
+        "encoding": {
+          "const": "json",
+          "title": "Encoding",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value"
+        }
+      },
+      "required": [
+        "encoding",
+        "value"
+      ],
+      "title": "JsonBody",
+      "type": "object"
+    },
+    "MqttEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "annotation": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Annotation"
+        },
+        "direction": {
+          "enum": [
+            "device->cloud",
+            "cloud->device",
+            "app->cloud",
+            "cloud->app"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^e[0-9]{6,}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "event",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mqtt": {
+          "$ref": "#/$defs/MqttMessage"
+        },
+        "peer": {
+          "minLength": 1,
+          "title": "Peer",
+          "type": "string"
+        },
+        "transport": {
+          "const": "mqtt",
+          "title": "Transport",
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "id",
+        "ts",
+        "direction",
+        "peer",
+        "transport",
+        "mqtt"
+      ],
+      "title": "MqttEvent",
+      "type": "object"
+    },
+    "MqttMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "client_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Client Id"
+        },
+        "packet_type": {
+          "enum": [
+            "CONNECT",
+            "CONNACK",
+            "PUBLISH",
+            "PUBACK",
+            "SUBSCRIBE",
+            "SUBACK",
+            "UNSUBSCRIBE",
+            "UNSUBACK",
+            "PINGREQ",
+            "PINGRESP",
+            "DISCONNECT"
+          ],
+          "title": "Packet Type",
+          "type": "string"
+        },
+        "payload": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "base64": "#/$defs/BinaryBody",
+                  "json": "#/$defs/JsonBody"
+                },
+                "propertyName": "encoding"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/JsonBody"
+                },
+                {
+                  "$ref": "#/$defs/BinaryBody"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Payload"
+        },
+        "qos": {
+          "anyOf": [
+            {
+              "enum": [
+                0,
+                1,
+                2
+              ],
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Qos"
+        },
+        "retain": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retain"
+        },
+        "topic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Topic"
+        }
+      },
+      "required": [
+        "packet_type"
+      ],
+      "title": "MqttMessage",
+      "type": "object"
+    }
+  },
+  "$id": "capture-event.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "discriminator": {
+    "mapping": {
+      "http": "#/$defs/HttpEvent",
+      "mqtt": "#/$defs/MqttEvent"
+    },
+    "propertyName": "transport"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/HttpEvent"
+    },
+    {
+      "$ref": "#/$defs/MqttEvent"
+    }
+  ]
+}

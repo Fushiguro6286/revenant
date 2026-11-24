@@ -1,0 +1,730 @@
+{
+  "$defs": {
+    "CaptureEventSeen": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "device->cloud",
+            "cloud->device",
+            "app->cloud",
+            "cloud->app"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "event_id": {
+          "title": "Event Id",
+          "type": "string"
+        },
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "transport": {
+          "enum": [
+            "http",
+            "mqtt"
+          ],
+          "title": "Transport",
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "capture.event",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "event_id",
+        "transport",
+        "direction",
+        "summary"
+      ],
+      "title": "CaptureEventSeen",
+      "type": "object"
+    },
+    "Counterexample": {
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "shrunk": {
+          "title": "Shrunk"
+        }
+      },
+      "required": [
+        "shrunk",
+        "message"
+      ],
+      "title": "Counterexample",
+      "type": "object"
+    },
+    "CoverageGap": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "expected_gain": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Expected Gain",
+          "type": "number"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "suggestion": {
+          "title": "Suggestion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "description",
+        "suggestion",
+        "expected_gain"
+      ],
+      "title": "CoverageGap",
+      "type": "object"
+    },
+    "CoverageUpdate": {
+      "additionalProperties": false,
+      "properties": {
+        "complete": {
+          "title": "Complete",
+          "type": "boolean"
+        },
+        "gaps": {
+          "items": {
+            "$ref": "#/$defs/CoverageGap"
+          },
+          "maxItems": 5,
+          "title": "Gaps",
+          "type": "array"
+        },
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "soul_completeness": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Soul Completeness",
+          "type": "number"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "coverage.update",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "soul_completeness",
+        "complete",
+        "gaps"
+      ],
+      "title": "CoverageUpdate",
+      "type": "object"
+    },
+    "EpitaphRequirement": {
+      "additionalProperties": false,
+      "properties": {
+        "llm_backend": {
+          "enum": [
+            "bedrock",
+            "anthropic",
+            "replay",
+            "none"
+          ],
+          "title": "Llm Backend",
+          "type": "string"
+        },
+        "requirement_id": {
+          "title": "Requirement Id",
+          "type": "string"
+        },
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "epitaph.requirement",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "requirement_id",
+        "text",
+        "llm_backend"
+      ],
+      "title": "EpitaphRequirement",
+      "type": "object"
+    },
+    "GraveReady": {
+      "additionalProperties": false,
+      "properties": {
+        "endpoints": {
+          "minimum": 0,
+          "title": "Endpoints",
+          "type": "integer"
+        },
+        "message_types": {
+          "minimum": 0,
+          "title": "Message Types",
+          "type": "integer"
+        },
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "grave.ready",
+          "title": "Type",
+          "type": "string"
+        },
+        "unknowns": {
+          "minimum": 0,
+          "title": "Unknowns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "endpoints",
+        "message_types",
+        "unknowns"
+      ],
+      "title": "GraveReady",
+      "type": "object"
+    },
+    "Log": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "info",
+            "warn",
+            "error"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "log",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "level",
+        "message"
+      ],
+      "title": "Log",
+      "type": "object"
+    },
+    "PropertyEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "$ref": "#/$defs/PropertyResult"
+        },
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "proof.property",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "result"
+      ],
+      "title": "PropertyEvent",
+      "type": "object"
+    },
+    "PropertyResult": {
+      "additionalProperties": false,
+      "properties": {
+        "counterexample": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Counterexample"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "duration_ms": {
+          "minimum": 0,
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "examples_run": {
+          "minimum": 0,
+          "title": "Examples Run",
+          "type": "integer"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "replay",
+            "stateful",
+            "device-loop",
+            "device-progress"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "requirement_ids": {
+          "items": {
+            "pattern": "^REQ-[A-Z0-9]+-[0-9]+$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Requirement Ids",
+          "type": "array"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed",
+            "error",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "requirement_ids",
+        "kind",
+        "status",
+        "examples_run",
+        "duration_ms"
+      ],
+      "title": "PropertyResult",
+      "type": "object"
+    },
+    "RitualCompleted": {
+      "additionalProperties": false,
+      "properties": {
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "recipe_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Recipe Id"
+        },
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "alive",
+            "seance",
+            "sealed",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "ritual.completed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "status",
+        "elapsed_ms"
+      ],
+      "title": "RitualCompleted",
+      "type": "object"
+    },
+    "RitualError": {
+      "additionalProperties": false,
+      "properties": {
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "ritual.error",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "message"
+      ],
+      "title": "RitualError",
+      "type": "object"
+    },
+    "StageCompleted": {
+      "additionalProperties": false,
+      "properties": {
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "stage": {
+          "enum": [
+            "exhume",
+            "decipher",
+            "prove",
+            "resurrect"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "stage.completed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "stage",
+        "elapsed_ms"
+      ],
+      "title": "StageCompleted",
+      "type": "object"
+    },
+    "StageStarted": {
+      "additionalProperties": false,
+      "properties": {
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "stage": {
+          "enum": [
+            "exhume",
+            "decipher",
+            "prove",
+            "resurrect"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "stage.started",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "stage"
+      ],
+      "title": "StageStarted",
+      "type": "object"
+    },
+    "TombSealed": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "reason_code": {
+          "enum": [
+            "tls_validation",
+            "encrypted_payload",
+            "no_attestation"
+          ],
+          "title": "Reason Code",
+          "type": "string"
+        },
+        "ritual_id": {
+          "title": "Ritual Id",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 0,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "tomb.sealed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ritual_id",
+        "seq",
+        "ts",
+        "type",
+        "reason_code",
+        "reason"
+      ],
+      "title": "TombSealed",
+      "type": "object"
+    }
+  },
+  "$id": "ritual-event.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "discriminator": {
+    "mapping": {
+      "capture.event": "#/$defs/CaptureEventSeen",
+      "coverage.update": "#/$defs/CoverageUpdate",
+      "epitaph.requirement": "#/$defs/EpitaphRequirement",
+      "grave.ready": "#/$defs/GraveReady",
+      "log": "#/$defs/Log",
+      "proof.property": "#/$defs/PropertyEvent",
+      "ritual.completed": "#/$defs/RitualCompleted",
+      "ritual.error": "#/$defs/RitualError",
+      "stage.completed": "#/$defs/StageCompleted",
+      "stage.started": "#/$defs/StageStarted",
+      "tomb.sealed": "#/$defs/TombSealed"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/StageStarted"
+    },
+    {
+      "$ref": "#/$defs/StageCompleted"
+    },
+    {
+      "$ref": "#/$defs/Log"
+    },
+    {
+      "$ref": "#/$defs/CaptureEventSeen"
+    },
+    {
+      "$ref": "#/$defs/CoverageUpdate"
+    },
+    {
+      "$ref": "#/$defs/GraveReady"
+    },
+    {
+      "$ref": "#/$defs/EpitaphRequirement"
+    },
+    {
+      "$ref": "#/$defs/PropertyEvent"
+    },
+    {
+      "$ref": "#/$defs/TombSealed"
+    },
+    {
+      "$ref": "#/$defs/RitualCompleted"
+    },
+    {
+      "$ref": "#/$defs/RitualError"
+    }
+  ]
+}

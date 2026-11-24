@@ -1,0 +1,19 @@
+{
+  "proof_version": 1,
+  "recipe_id": "ghostcorp-specterbulb",
+  "generated_at": "2026-11-24T10:06:00Z",
+  "confidence": "replay-proven",
+  "hypothesis_profile": "demo",
+  "llm_backend": "replay",
+  "requirements": [
+    { "id": "REQ-HB-1", "text": "WHEN the device publishes a heartbeat THE resurrected cloud SHALL reply with an acknowledgement echoing the heartbeat's sequence number.", "status": "failed", "property_ids": ["replay-hb-ack"] },
+    { "id": "REQ-CMD-1", "text": "WHEN the app sends a power command THE resurrected cloud SHALL publish a command with a fresh nonce carrying the requested power value.", "status": "proven", "property_ids": ["stateful-command-nonce"] }
+  ],
+  "properties": [
+    { "id": "replay-hb-ack", "title": "Heartbeat acks echo seq; ok is constant; srv_ts is epoch seconds", "requirement_ids": ["REQ-HB-1"], "kind": "replay", "status": "failed", "examples_run": 3, "duration_ms": 41,
+      "counterexample": { "shrunk": { "topic": "gc/{serial}/hb", "payload": { "seq": 0, "ts": 0, "power": false, "bri": 0 } }, "message": "payload.seq: expected echo of request.payload.seq (0), got key missing", "seed": "demo" } },
+    { "id": "stateful-command-nonce", "title": "Every command carries a new hex nonce and the requested value", "requirement_ids": ["REQ-CMD-1"], "kind": "stateful", "status": "passed", "examples_run": 500, "duration_ms": 1730 }
+  ],
+  "coverage": { "request_types_total": 3, "request_types_exercised": 2, "fields_total": 12, "fields_exercised": 5 },
+  "summary": { "passed": 1, "total": 2 }
+}

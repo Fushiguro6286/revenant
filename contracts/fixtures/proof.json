@@ -1,0 +1,24 @@
+{
+  "proof_version": 1,
+  "recipe_id": "ghostcorp-specterbulb",
+  "generated_at": "2026-11-24T10:05:00Z",
+  "confidence": "replay-proven",
+  "hypothesis_profile": "demo",
+  "llm_backend": "replay",
+  "requirements": [
+    { "id": "REQ-REG-1", "text": "WHEN the device registers THE resurrected cloud SHALL reply with a token, a heartbeat interval of 30 s and the current server time.", "status": "proven", "property_ids": ["replay-register", "device-loop"] },
+    { "id": "REQ-HB-1", "text": "WHEN the device publishes a heartbeat THE resurrected cloud SHALL reply with an acknowledgement echoing the heartbeat's sequence number.", "status": "proven", "property_ids": ["replay-hb-ack", "device-loop"] },
+    { "id": "REQ-CMD-1", "text": "WHEN the app sends a power command THE resurrected cloud SHALL publish a command with a fresh nonce carrying the requested power value.", "status": "proven", "property_ids": ["stateful-command-nonce", "device-loop"] },
+    { "id": "REQ-STATE-1", "text": "WHEN the app requests device state THE resurrected cloud SHALL report the power value set by the most recent command.", "status": "proven", "property_ids": ["stateful-state-reflects-command"] }
+  ],
+  "properties": [
+    { "id": "replay-register", "title": "Held-out registrations get schema-valid replies", "requirement_ids": ["REQ-REG-1"], "kind": "replay", "status": "passed", "examples_run": 200, "duration_ms": 412 },
+    { "id": "replay-hb-ack", "title": "Heartbeat acks echo seq; ok is constant; srv_ts is epoch seconds", "requirement_ids": ["REQ-HB-1"], "kind": "replay", "status": "passed", "examples_run": 200, "duration_ms": 388 },
+    { "id": "stateful-command-nonce", "title": "Every command carries a new hex nonce and the requested value", "requirement_ids": ["REQ-CMD-1"], "kind": "stateful", "status": "passed", "examples_run": 500, "duration_ms": 1730 },
+    { "id": "stateful-state-reflects-command", "title": "State reads reflect the last command in any command sequence", "requirement_ids": ["REQ-STATE-1", "REQ-CMD-1"], "kind": "stateful", "status": "passed", "examples_run": 500, "duration_ms": 1912 },
+    { "id": "device-loop", "title": "Simulator completes register, heartbeat, command, ack", "requirement_ids": ["REQ-REG-1", "REQ-HB-1", "REQ-CMD-1"], "kind": "device-loop", "status": "passed", "examples_run": 1, "duration_ms": 2400 }
+  ],
+  "coverage": { "request_types_total": 3, "request_types_exercised": 3, "fields_total": 12, "fields_exercised": 12 },
+  "mutation": { "killed": 47, "total": 50, "survivors": ["rename:body.online", "constant:body.heartbeat_s=31", "drop:body.last_seen"] },
+  "summary": { "passed": 5, "total": 5 }
+}
