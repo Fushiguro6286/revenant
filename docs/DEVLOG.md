@@ -1,0 +1,34 @@
+# Devlog
+
+## 2026-11-25 · Phase 0: Foundations
+
+**Built** (by Claude Code, from the team brief):
+
+- Repo skeleton, Apache-2.0 `LICENSE`, README with pitch, guardrails and legal note, `CLAUDE.md`,
+  `.gitignore` (never ignores the Kiro folder; enforced by a test), `.gitattributes`, `Makefile`,
+  `docker-compose.yml` (Mosquitto now; API/UI and Home Assistant profiles stubbed), `.env.example`,
+  pre-commit (gitleaks, ruff, bandit, mypy, contract-drift and spec-id checks), CI (`ci.yml`) and
+  nightly re-verify with an optional headless `kiro-cli` step.
+- **Contracts first:** pydantic models in `packages/necro/src/necro/contracts/` exported to ten JSON
+  Schemas in `contracts/`, plus `openapi.yaml` and a coherent fixture set (SpecterBulb seed 7:
+  capture, Grave Model, passing and broken proof, event stream incl. a Sealed Tomb, six tombs).
+  Models enforce guardrails where they can: `owner_attested` is `const: true`; sealed tombs need a
+  reason; Grave Model and proof references must resolve.
+- **Steering:** `product`, `tech`, `structure`, `guardrails` (always) and `testing` (fileMatch).
+- **Specs:** 10 features, 143 EARS acceptance criteria with stable prefixed ids, 44 correctness
+  properties, task lists covering every criterion and property. `tools/checks/check_specs.py`
+  enforces it.
+- **Tests (22):** schemas match models, fixtures validate (pydantic + jsonschema), OpenAPI refs
+  resolve, guardrail invariants in contracts, spec-id consistency (+ a negative test proving the
+  checker catches errors), repo hygiene, and the anti-rigging isolation test (PROP-ZOO-3).
+
+**Kiro features exercised:** none inside Kiro yet. Steering and specs were written in Kiro's format
+after reading kiro.dev docs; open questions are in `docs/KIRO_TODO.md`.
+
+**Open issues**
+
+- tasks.md syntax, design.md property template and hook file-event trigger ids are not documented;
+  confirm inside Kiro (KIRO_TODO).
+- `make` is not installed on the lead's Windows machine; targets were verified by running their
+  commands directly. CI (Ubuntu) runs `make check`.
+- Home Assistant MQTT pre-configuration needs a config-entry seed (Phase 4).
