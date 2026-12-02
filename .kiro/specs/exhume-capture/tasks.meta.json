@@ -49,6 +49,64 @@
         "chatSessionId": "sess_fa561957-82e8-4dd4-8998-a245f1de3f8a",
         "timestamp": 1795557519275
       }
+    ],
+    "3. Redaction verifier CLI and CI step over `captures/` and `contracts/fixtures/`": [
+      {
+        "executionId": "f237698f-ad68-4e1e-9c5b-27e3676c616c",
+        "chatSessionId": "sess_41a665d3-1977-471c-9abf-76fe17dbba17",
+        "timestamp": 1795557700202
+      },
+      {
+        "executionId": "f237698f-ad68-4e1e-9c5b-27e3676c616c",
+        "chatSessionId": "sess_41a665d3-1977-471c-9abf-76fe17dbba17",
+        "timestamp": 1795557871946
+      },
+      {
+        "executionId": "01507550-b9d2-4137-90fe-11f5ebf3abd8",
+        "chatSessionId": "sess_2dd93f16-6a8f-4ebe-b808-6b72af52fe5b",
+        "timestamp": 1795559898690
+      },
+      {
+        "executionId": "d2c4d3a9-57e3-4afc-93d2-14aca8d34214",
+        "chatSessionId": "sess_7c64451c-fa7b-4b14-a7b0-4c1f80837c91",
+        "timestamp": 1796212505440
+      },
+      {
+        "executionId": "357257c4-52e6-44ef-a15f-c8681801a07e",
+        "chatSessionId": "sess_df5f8fa7-0847-44ad-9267-7fdf6fb56370",
+        "timestamp": 1796213401831
+      },
+      {
+        "executionId": "c802fc81-205a-4541-a0c0-bb496c3e1b03",
+        "chatSessionId": "sess_df5f8fa7-0847-44ad-9267-7fdf6fb56370",
+        "timestamp": 1796213652985
+      },
+      {
+        "executionId": "c802fc81-205a-4541-a0c0-bb496c3e1b03",
+        "chatSessionId": "sess_df5f8fa7-0847-44ad-9267-7fdf6fb56370",
+        "timestamp": 1796213786071
+      }
+    ],
+    "10. `make capture SEED=7` runs GhostCorp and writes a valid, redacted capture to `captures/ghostcorp/`": [
+      {
+        "executionId": "5a14f5dc-c2f8-435f-bb92-210407cc5da4",
+        "chatSessionId": "sess_bcfc0f27-33be-4206-a6d0-1e532bc0040b",
+        "timestamp": 1796212645845
+      }
+    ],
+    "9. Owner attestation prompt (CLI `--i-own-this-device`, UI checkbox) and DEMO_MODE capture lock": [
+      {
+        "executionId": "ccba913c-9e0e-4950-8d94-c9012c7a4dad",
+        "chatSessionId": "sess_ad288628-960d-441b-8605-223f1a859074",
+        "timestamp": 1796214298116
+      }
+    ],
+    "8. Sealed Tomb detection": [
+      {
+        "executionId": "4993f44b-3477-49e9-a634-69884b04ab27",
+        "chatSessionId": "sess_a3656d29-bbac-4f9a-a1ce-07da3d6891a8",
+        "timestamp": 1796214483635
+      }
     ]
   }
 }

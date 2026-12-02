@@ -30,16 +30,16 @@
 - [ ] 7. Annotations: CLI prompt and API field attach a note to the next event
   - _Requirements: CAP-2.4_
 
-- [ ] 8. Sealed Tomb detection
-  - [ ] 8.1 Write PROP-CAP-4 as a failing test, then implement `entropy` and `classify_payload`
+- [-] 8. Sealed Tomb detection
+  - [x] 8.1 Write PROP-CAP-4 as a failing test, then implement `entropy` and `classify_payload`
   - [ ] 8.2 Detect device TLS handshake aborts in the addon and seal with `tls_validation`
-  - [ ] 8.3 Emit `tomb.sealed` with a plain-language reason
+  - [x] 8.3 Emit `tomb.sealed` with a plain-language reason
   - _Requirements: CAP-4.1, CAP-4.2, CAP-4.3, GRD-2_
   - _Properties: PROP-CAP-4_
 
-- [ ] 9. Owner attestation prompt (CLI `--i-own-this-device`, UI checkbox) and DEMO_MODE capture lock
+- [x] 9. Owner attestation prompt (CLI `--i-own-this-device`, UI checkbox) and DEMO_MODE capture lock
   - _Requirements: CAP-5.1, CAP-5.2, GRD-5, GRD-6_
 
-- [ ] 10. `make capture SEED=7` runs GhostCorp and writes a valid, redacted capture to `captures/ghostcorp/`
+- [x] 10. `make capture SEED=7` runs GhostCorp and writes a valid, redacted capture to `captures/ghostcorp/`
   - Call `Redactor.learn()` over all events before `redact()` (serials first seen in paths)
   - _Requirements: CAP-1.1, CAP-3.1_

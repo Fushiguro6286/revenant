@@ -286,6 +286,8 @@ class Redactor:
         # serial/device-id values seen so far — their raw value is tracked so
         # it can be replaced wherever it re-appears (including paths/topics)
         self._serial_values: set[str] = set()
+        # owner-registered secrets of non-serial types: value -> type name
+        self._known_secrets: dict[str, str] = {}
 
     # ------------------------------------------------------------------
     # Public API
@@ -307,6 +309,21 @@ class Redactor:
                 self._learn_from_http(event)
             elif isinstance(event, MqttEvent):
                 self._learn_from_mqtt(event)
+
+    def register_secret(self, value: str, type_name: str) -> str:
+        """Register a secret the owner already knows (e.g. the serial printed on the device
+        or a token seen in the vendor app) so it is replaced wherever it appears, even under
+        a generic key that no detector recognises.  Returns its placeholder.
+
+        Call before ``redact()``; registration order fixes placeholder numbering.
+        """
+        if not value:
+            raise ValueError("cannot register an empty secret")
+        if type_name == "SERIAL":
+            self._serial_values.add(value)
+        else:
+            self._known_secrets[value] = type_name
+        return self._placeholder(type_name, value)
 
     def redact(self, event: CaptureEvent) -> CaptureEvent:
         """Return a copy of *event* with all detected secrets replaced by
@@ -606,6 +623,14 @@ class Redactor:
             text = re.sub(
                 r"(?<![A-Za-z0-9_])" + escaped + r"(?![A-Za-z0-9_])",
                 replacement,
+                text,
+            )
+
+        # 1b. Owner-registered secrets of other types
+        for secret, type_name in sorted(self._known_secrets.items(), key=lambda kv: -len(kv[0])):
+            text = re.sub(
+                r"(?<![A-Za-z0-9_])" + re.escape(secret) + r"(?![A-Za-z0-9_])",
+                self._placeholder(type_name, secret),
                 text,
             )
 

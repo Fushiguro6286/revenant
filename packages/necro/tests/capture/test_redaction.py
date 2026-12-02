@@ -874,3 +874,32 @@ def test_single_mqtt_event_client_id_equals_topic_segment() -> None:
     assert serial not in serialised, (
         f"Serial {serial!r} leaked in single MQTT event without learn()"
     )
+
+
+@pytest.mark.prop("PROP-CAP-2")
+@given(
+    value=st.text(alphabet="abcdef0123456789", min_size=6, max_size=12),
+    key=st.sampled_from(["state", "level", "mode", "x"]),
+)
+@settings(max_examples=40)
+def test_registered_secret_is_removed_under_any_key(value: str, key: str) -> None:
+    """A secret the owner registered never survives redaction, even under a generic key."""
+    r = Redactor()
+    r.register_secret(value, "TOKEN")
+    event = HttpEvent(
+        kind="event",
+        id="e000001",
+        ts=datetime(2024, 1, 1, tzinfo=UTC),
+        direction="device->cloud",
+        peer="127.0.0.1:1",
+        transport="http",
+        http=HttpMessage(
+            method="POST",
+            path="/a/b",
+            pair_id="p1",
+            body=JsonBody(encoding="json", value={key: {"inner": value}}),
+        ),
+    )
+    out = r.redact(event).model_dump_json()
+    assert value not in out
+    assert "<TOKEN_1>" in out
