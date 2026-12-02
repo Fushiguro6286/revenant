@@ -2,6 +2,7 @@
   "$id": "benchmark-score.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
+  "description": "One seed scored against sealed truth (ZOO-4.2).",
   "properties": {
     "field_class_accuracy": {
       "maximum": 1.0,
@@ -9,11 +10,29 @@
       "title": "Field Class Accuracy",
       "type": "number"
     },
+    "fields_correct": {
+      "minimum": 0,
+      "title": "Fields Correct",
+      "type": "integer"
+    },
+    "fields_scored": {
+      "minimum": 0,
+      "title": "Fields Scored",
+      "type": "integer"
+    },
     "replay_pass_rate": {
-      "maximum": 1.0,
-      "minimum": 0.0,
-      "title": "Replay Pass Rate",
-      "type": "number"
+      "anyOf": [
+        {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Replay Pass Rate"
     },
     "seed": {
       "minimum": 0,
@@ -26,6 +45,21 @@
       "title": "Template Accuracy",
       "type": "number"
     },
+    "templates_inferred": {
+      "minimum": 0,
+      "title": "Templates Inferred",
+      "type": "integer"
+    },
+    "templates_matched": {
+      "minimum": 0,
+      "title": "Templates Matched",
+      "type": "integer"
+    },
+    "templates_truth": {
+      "minimum": 0,
+      "title": "Templates Truth",
+      "type": "integer"
+    },
     "time_to_resurrect_ms": {
       "minimum": 0,
       "title": "Time To Resurrect Ms",
@@ -36,8 +70,12 @@
     "seed",
     "template_accuracy",
     "field_class_accuracy",
-    "replay_pass_rate",
-    "time_to_resurrect_ms"
+    "time_to_resurrect_ms",
+    "templates_truth",
+    "templates_inferred",
+    "templates_matched",
+    "fields_scored",
+    "fields_correct"
   ],
   "title": "BenchmarkScore",
   "type": "object"

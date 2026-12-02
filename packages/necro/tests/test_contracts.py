@@ -130,6 +130,27 @@ def test_ritual_request_needs_exactly_one_target() -> None:
             RitualRequest.model_validate(bad)
 
 
+def test_benchmark_report_accounts_for_every_seed() -> None:  # ZOO-4.4
+    from necro.contracts.api import BenchmarkReport
+
+    base = {
+        "report_version": 1,
+        "n_requested": 2,
+        "master_seed": 1,
+        "seeds": [10, 11],
+        "scores": [],
+        "errors": [{"seed": 10, "stage": "exhume", "message": "boom"}],
+        "summary": [],
+        "stages_run": ["exhume", "decipher"],
+        "stages_not_implemented": ["prove", "resurrect"],
+    }
+    with pytest.raises(ValidationError, match="every requested seed"):
+        BenchmarkReport.model_validate(base)  # seed 11 silently skipped
+    ok = {**base, "errors": [*base["errors"], {"seed": 11, "stage": "score", "message": "x"}]}
+    schema("benchmark-report").validate(ok)
+    BenchmarkReport.model_validate(ok)
+
+
 def test_openapi_refs_point_at_real_schemas() -> None:
     spec = yaml.safe_load((CONTRACTS / "openapi.yaml").read_text("utf-8"))
     assert spec["openapi"].startswith("3.1")

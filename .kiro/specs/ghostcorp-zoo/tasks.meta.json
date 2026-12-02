@@ -1,0 +1,36 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "2. Seeded protocol generator writing sealed truth": [
+      {
+        "executionId": "4db0e805-762d-4b89-a9e7-8f65421ef1c3",
+        "chatSessionId": "sess_b5679cc4-3c3b-44be-be68-a5f885049154",
+        "timestamp": 1795558232039
+      }
+    ],
+    "3. GhostCorp cloud and SpecterBulb device (HTTP + MQTT), configurable endpoints": [
+      {
+        "executionId": "e276e8f3-bff7-416f-8715-1104adc7542c",
+        "chatSessionId": "sess_2dd93f16-6a8f-4ebe-b808-6b72af52fe5b",
+        "timestamp": 1795558488613
+      },
+      {
+        "executionId": "01507550-b9d2-4137-90fe-11f5ebf3abd8",
+        "chatSessionId": "sess_2dd93f16-6a8f-4ebe-b808-6b72af52fe5b",
+        "timestamp": 1795559892454
+      },
+      {
+        "executionId": "5bc745da-fc1f-4600-bc81-8ad1ed2b1ff7",
+        "chatSessionId": "sess_df5f8fa7-0847-44ad-9267-7fdf6fb56370",
+        "timestamp": 1796213275102
+      }
+    ],
+    "6. Blind benchmark scorer and `make benchmark N=20` writing `docs/benchmark.json`": [
+      {
+        "executionId": "2135b931-d3d1-45f2-a5db-4dd7bf098744",
+        "chatSessionId": "sess_fe9642e5-db07-456f-bc0a-008641787ddd",
+        "timestamp": 1796216377313
+      }
+    ]
+  }
+}

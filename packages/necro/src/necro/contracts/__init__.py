@@ -2,7 +2,7 @@
 
 from typing import Any
 
-from .api import BenchmarkScore, Health, Ritual, RitualRequest, Tomb
+from .api import BenchmarkReport, BenchmarkScore, Health, Ritual, RitualRequest, Tomb
 from .capture import CaptureEvent, CaptureHeader
 from .events import RitualEvent
 from .grave import GraveModel
@@ -19,6 +19,7 @@ SCHEMAS: dict[str, Any] = {
     "ritual": Ritual,
     "ritual-request": RitualRequest,
     "benchmark-score": BenchmarkScore,
+    "benchmark-report": BenchmarkReport,
     "health": Health,
 }
 

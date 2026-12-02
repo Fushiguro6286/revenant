@@ -50,10 +50,10 @@ define todo
 	@echo "make $@: not implemented yet ($(1))" >&2; exit 2
 endef
 
-capture: ## Capture GhostCorp traffic: make capture SEED=7
-	$(call todo,Phase 1: .kiro/specs/exhume-capture task 10)
-benchmark: ## Blind Ghost Zoo benchmark: make benchmark N=20
-	$(call todo,Phase 2: .kiro/specs/ghostcorp-zoo task 6)
+capture: sync ## Capture GhostCorp traffic: make capture SEED=7
+	$(UV) run python tools/exhume/capture_ghostcorp.py --seed $(SEED) --out captures/ghostcorp --i-own-this-device
+benchmark: sync ## Blind Ghost Zoo benchmark: make benchmark N=20 (writes docs/benchmark.json)
+	$(UV) run python tools/exhume/benchmark_ghostcorp.py --n $(N)
 resurrect: ## Full ritual for one seed: make resurrect SEED=7
 	$(call todo,Phase 3: .kiro/specs/necromancer-codegen task 7)
 break: ## Break the generated server and watch the proof fail

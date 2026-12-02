@@ -1,0 +1,273 @@
+{
+  "$defs": {
+    "BenchmarkError": {
+      "additionalProperties": false,
+      "description": "A seed whose run failed. Listed, never skipped (ZOO-4.4).",
+      "properties": {
+        "message": {
+          "maxLength": 500,
+          "title": "Message",
+          "type": "string"
+        },
+        "seed": {
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "stage": {
+          "enum": [
+            "exhume",
+            "decipher",
+            "score"
+          ],
+          "title": "Stage",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seed",
+        "stage",
+        "message"
+      ],
+      "title": "BenchmarkError",
+      "type": "object"
+    },
+    "BenchmarkRow": {
+      "additionalProperties": false,
+      "description": "One line of the summary table: a metric next to its target (ZOO-4.4).",
+      "properties": {
+        "measured": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Measured"
+        },
+        "met": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Met"
+        },
+        "metric": {
+          "enum": [
+            "template_accuracy",
+            "field_class_accuracy",
+            "replay_pass_rate",
+            "time_to_resurrect_ms"
+          ],
+          "title": "Metric",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target"
+        }
+      },
+      "required": [
+        "metric"
+      ],
+      "title": "BenchmarkRow",
+      "type": "object"
+    },
+    "BenchmarkScore": {
+      "additionalProperties": false,
+      "description": "One seed scored against sealed truth (ZOO-4.2).",
+      "properties": {
+        "field_class_accuracy": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Field Class Accuracy",
+          "type": "number"
+        },
+        "fields_correct": {
+          "minimum": 0,
+          "title": "Fields Correct",
+          "type": "integer"
+        },
+        "fields_scored": {
+          "minimum": 0,
+          "title": "Fields Scored",
+          "type": "integer"
+        },
+        "replay_pass_rate": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Replay Pass Rate"
+        },
+        "seed": {
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "template_accuracy": {
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Template Accuracy",
+          "type": "number"
+        },
+        "templates_inferred": {
+          "minimum": 0,
+          "title": "Templates Inferred",
+          "type": "integer"
+        },
+        "templates_matched": {
+          "minimum": 0,
+          "title": "Templates Matched",
+          "type": "integer"
+        },
+        "templates_truth": {
+          "minimum": 0,
+          "title": "Templates Truth",
+          "type": "integer"
+        },
+        "time_to_resurrect_ms": {
+          "minimum": 0,
+          "title": "Time To Resurrect Ms",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seed",
+        "template_accuracy",
+        "field_class_accuracy",
+        "time_to_resurrect_ms",
+        "templates_truth",
+        "templates_inferred",
+        "templates_matched",
+        "fields_scored",
+        "fields_correct"
+      ],
+      "title": "BenchmarkScore",
+      "type": "object"
+    }
+  },
+  "$id": "benchmark-report.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "docs/benchmark.json: every requested seed appears once, as a score or as an error.",
+  "properties": {
+    "errors": {
+      "items": {
+        "$ref": "#/$defs/BenchmarkError"
+      },
+      "title": "Errors",
+      "type": "array"
+    },
+    "master_seed": {
+      "minimum": 0,
+      "title": "Master Seed",
+      "type": "integer"
+    },
+    "n_requested": {
+      "minimum": 1,
+      "title": "N Requested",
+      "type": "integer"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "report_version": {
+      "const": 1,
+      "title": "Report Version",
+      "type": "integer"
+    },
+    "scores": {
+      "items": {
+        "$ref": "#/$defs/BenchmarkScore"
+      },
+      "title": "Scores",
+      "type": "array"
+    },
+    "seeds": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Seeds",
+      "type": "array"
+    },
+    "stages_not_implemented": {
+      "items": {
+        "enum": [
+          "exhume",
+          "decipher",
+          "prove",
+          "resurrect"
+        ],
+        "type": "string"
+      },
+      "title": "Stages Not Implemented",
+      "type": "array"
+    },
+    "stages_run": {
+      "items": {
+        "enum": [
+          "exhume",
+          "decipher",
+          "prove",
+          "resurrect"
+        ],
+        "type": "string"
+      },
+      "title": "Stages Run",
+      "type": "array"
+    },
+    "summary": {
+      "items": {
+        "$ref": "#/$defs/BenchmarkRow"
+      },
+      "title": "Summary",
+      "type": "array"
+    }
+  },
+  "required": [
+    "report_version",
+    "n_requested",
+    "master_seed",
+    "seeds",
+    "scores",
+    "errors",
+    "summary",
+    "stages_run",
+    "stages_not_implemented"
+  ],
+  "title": "BenchmarkReport",
+  "type": "object"
+}
