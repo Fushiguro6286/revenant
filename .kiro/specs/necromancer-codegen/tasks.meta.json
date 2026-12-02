@@ -1,0 +1,114 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Safe rendering core": [
+      {
+        "executionId": "f9c4f004-4514-475d-bc73-8288e94a2d1b",
+        "chatSessionId": "sess_7f45159f-2130-4ab9-a783-892bca67e025",
+        "timestamp": 1796218188846
+      },
+      {
+        "executionId": "f9c4f004-4514-475d-bc73-8288e94a2d1b",
+        "chatSessionId": "sess_7f45159f-2130-4ab9-a783-892bca67e025",
+        "timestamp": 1796218514069
+      }
+    ],
+    "1.1 Write PROP-GEN-1 and PROP-GEN-2 as failing tests": [
+      {
+        "executionId": "f9c4f004-4514-475d-bc73-8288e94a2d1b",
+        "chatSessionId": "sess_7f45159f-2130-4ab9-a783-892bca67e025",
+        "timestamp": 1796218192099
+      },
+      {
+        "executionId": "f9c4f004-4514-475d-bc73-8288e94a2d1b",
+        "chatSessionId": "sess_7f45159f-2130-4ab9-a783-892bca67e025",
+        "timestamp": 1796218364065
+      }
+    ],
+    "1.2 Jinja2 environment with `lit()` filter, autoescape off for Python, sorted iteration": [
+      {
+        "executionId": "f9c4f004-4514-475d-bc73-8288e94a2d1b",
+        "chatSessionId": "sess_7f45159f-2130-4ab9-a783-892bca67e025",
+        "timestamp": 1796218364705
+      }
+    ],
+    "2. Derived-expression parser": [
+      {
+        "executionId": "c5bf931f-b5c6-44f1-93bc-dadb79e67aac",
+        "chatSessionId": "sess_de8ca096-5a3e-4e80-a380-030834e08f8a",
+        "timestamp": 1796218531907
+      },
+      {
+        "executionId": "c5bf931f-b5c6-44f1-93bc-dadb79e67aac",
+        "chatSessionId": "sess_de8ca096-5a3e-4e80-a380-030834e08f8a",
+        "timestamp": 1796218714138
+      }
+    ],
+    "2.1 Write PROP-GEN-3 as a failing test": [
+      {
+        "executionId": "c5bf931f-b5c6-44f1-93bc-dadb79e67aac",
+        "chatSessionId": "sess_de8ca096-5a3e-4e80-a380-030834e08f8a",
+        "timestamp": 1796218536146
+      }
+    ],
+    "2.2 Implement the field/int/+/- grammar": [
+      {
+        "executionId": "c5bf931f-b5c6-44f1-93bc-dadb79e67aac",
+        "chatSessionId": "sess_de8ca096-5a3e-4e80-a380-030834e08f8a",
+        "timestamp": 1796218598312
+      }
+    ],
+    "3.1 Write PROP-GEN-5 as a failing test": [
+      {
+        "executionId": "4d7a403b-288d-4b92-8951-873751e519f5",
+        "chatSessionId": "sess_d98e346c-d63d-4da9-9694-3e7f361af1ef",
+        "timestamp": 1796218735908
+      }
+    ],
+    "3.2 Endpoint handlers applying every rule kind": [
+      {
+        "executionId": "4d7a403b-288d-4b92-8951-873751e519f5",
+        "chatSessionId": "sess_d98e346c-d63d-4da9-9694-3e7f361af1ef",
+        "timestamp": 1796218865537
+      }
+    ],
+    "4. MQTT component template": [
+      {
+        "executionId": "f51e5d98-0a98-4fc5-aba8-e8ad9fd43fc7",
+        "chatSessionId": "sess_1dd6b3a6-0b40-4aa5-8019-881c9cb8e765",
+        "timestamp": 1796219190165
+      },
+      {
+        "executionId": "f51e5d98-0a98-4fc5-aba8-e8ad9fd43fc7",
+        "chatSessionId": "sess_1dd6b3a6-0b40-4aa5-8019-881c9cb8e765",
+        "timestamp": 1796219463925
+      }
+    ],
+    "5. Home Assistant discovery bridge": [
+      {
+        "executionId": "8450ac64-d2c5-4a25-a584-8d9a3712fa68",
+        "chatSessionId": "sess_6fc2d33f-a279-4c2f-9f72-bfceb7d81b2c",
+        "timestamp": 1796219488450
+      }
+    ],
+    "6.1 Write PROP-GEN-4 as a failing test": [
+      {
+        "executionId": "3933e4d3-e2e3-4979-a670-ca4538ae2519",
+        "chatSessionId": "sess_559c3dac-b8a0-4b36-b060-3dad108f0497",
+        "timestamp": 1796219842652
+      },
+      {
+        "executionId": "3933e4d3-e2e3-4979-a670-ca4538ae2519",
+        "chatSessionId": "sess_559c3dac-b8a0-4b36-b060-3dad108f0497",
+        "timestamp": 1796219929333
+      }
+    ],
+    "6.2 Write the recipe folder, README and Power manifest": [
+      {
+        "executionId": "3933e4d3-e2e3-4979-a670-ca4538ae2519",
+        "chatSessionId": "sess_559c3dac-b8a0-4b36-b060-3dad108f0497",
+        "timestamp": 1796219929618
+      }
+    ]
+  }
+}

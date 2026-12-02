@@ -24,9 +24,9 @@
 - [x] 5. Home Assistant discovery bridge
   - _Requirements: GEN-3.1, GEN-3.2_
 
-- [ ] 6. Recipe packaging and localhost-only compose file
-  - [ ] 6.1 Write PROP-GEN-4 as a failing test
-  - [ ] 6.2 Write the recipe folder, README and Power manifest
+- [x] 6. Recipe packaging and localhost-only compose file
+  - [x] 6.1 Write PROP-GEN-4 as a failing test
+  - [x] 6.2 Write the recipe folder, README and Power manifest
   - _Requirements: GEN-4.1, GEN-4.2, GEN-2.3, GRD-3_
   - _Properties: PROP-GEN-4_
 
