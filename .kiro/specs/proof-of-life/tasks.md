@@ -15,7 +15,7 @@
   - _Requirements: POL-2.1, POL-2.2_
   - _Properties: PROP-POL-1_
 
-- [ ] 4. Device-loop integration test with the GhostCorp device program
+- [x] 4. Device-loop integration test with the GhostCorp device program
   - _Requirements: POL-3.1_
 
 - [ ] 5. pytest plugin writing `proof.json` with coverage

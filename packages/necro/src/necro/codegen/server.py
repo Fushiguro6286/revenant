@@ -138,14 +138,12 @@ def _source_expr(source: str) -> str:
     return "None"
 
 
-def _schema_last_value(schema: dict[str, Any], parts: list[str]) -> Any:
-    """Most recent train value recorded in a response schema (examples, const, default)."""
-    node: Any = schema
-    for part in parts:
-        props = node.get("properties") if isinstance(node, dict) else None
-        node = props.get(part) if isinstance(props, dict) else None
-        if node is None:
-            return None
+def _schema_value(node: Any) -> Any:
+    """Train value recorded at one schema node: examples[-1], const, enum[-1], then default.
+
+    Decipher stores observed values as a sorted `enum`, so its last entry is the latest value
+    the Grave Model keeps. Objects are rebuilt from their properties in sorted key order.
+    """
     if not isinstance(node, dict):
         return None
     examples = node.get("examples")
@@ -153,7 +151,24 @@ def _schema_last_value(schema: dict[str, Any], parts: list[str]) -> Any:
         return examples[-1]
     if "const" in node:
         return node["const"]
+    enum = node.get("enum")
+    if isinstance(enum, list) and enum:
+        return enum[-1]
+    props = node.get("properties")
+    if isinstance(props, dict) and props:
+        return {k: _schema_value(props[k]) for k in sorted(p for p in props if isinstance(p, str))}
     return node.get("default")
+
+
+def _schema_last_value(schema: dict[str, Any], parts: list[str]) -> Any:
+    """Most recent train value recorded in a response schema at the given property path."""
+    node: Any = schema
+    for part in parts:
+        props = node.get("properties") if isinstance(node, dict) else None
+        node = props.get(part) if isinstance(props, dict) else None
+        if node is None:
+            return None
+    return _schema_value(node)
 
 
 def _value_expr(rule: FieldRule, index: int, response: MessageType | None) -> tuple[str, str]:
