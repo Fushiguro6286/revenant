@@ -59,3 +59,20 @@ after reading kiro.dev docs; open questions are in `docs/KIRO_TODO.md`.
 - Known limits documented in the spec: callers must run `learn()` first; generic `key`/`value`
   fields rely on pattern detection; the CI verifier (task 3) is the backstop.
 - Tests: 49 passed (dev), capture suite green under `ci`; ruff, mypy strict, spec check clean.
+## 2026-12-02 · proof-of-life task 4: device loop (Kiro)
+- **Kiro IDE** added 	ools/exhume/device_loop_ghostcorp.py and its test. A new SpecterBulb is pointed
+  at the resurrected server on 127.0.0.1 and must finish registration, heartbeat, command and ack
+  (POL-3.1). Seeds 7, 22 and 25 each finish in under 1 s against the 30 s limit.
+- The driver lives in 	ools/exhume/, so packages/necro and services/ still never touch
+  devices/. It uses the device program only, never devices/ghostcorp/sealed/.
+- **Bug found by the loop:** the generated server never registered the device. For an unknown rule,
+  _schema_last_value ignored enum and nested objects and returned `{"color": null}`, so no token
+  was issued. It now falls back through examples[-1], const, enum[-1], rebuilt object properties
+  and default. Decipher stores enum sorted, so enum[-1] only approximates GEN-1.3's "most recent
+  train value".
+- Decipher needs 3 distinct serials before it parameterizes the path/topic, so the loop records
+  three bulbs.
+- Known limit: the generated HTTP command endpoint replies {"accepted": true} and does not publish to
+  MQTT, so the test publishes the command on the broker as the Home Assistant bridge would.
+- Tests: full uv run pytest passes (one strict xfail for the LLM epitaph stage); ruff, mypy strict
+  and spec check clean.
