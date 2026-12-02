@@ -1,17 +1,17 @@
 # Implementation Plan: Proof of Life
 
-- [ ] 1. Hypothesis profiles and the shared conftest
+- [x] 1. Hypothesis profiles and the shared conftest
   - _Requirements: POL-6.1, POL-6.2_
 
-- [ ] 2. Replay property renderer
-  - [ ] 2.1 Write PROP-POL-1 (replay half) as a failing meta-test on synthetic Grave Models
-  - [ ] 2.2 Render schema, constant, echo, volatile-format and state checks per held-out request type
+- [x] 2. Replay property renderer
+  - [x] 2.1 Write PROP-POL-1 (replay half) as a failing meta-test on synthetic Grave Models
+  - [x] 2.2 Render schema, constant, echo, volatile-format and state checks per held-out request type
   - _Requirements: POL-1.1, POL-4.3_
   - _Properties: PROP-POL-1_
 
-- [ ] 3. Stateful machine renderer
-  - [ ] 3.1 Rules from inferred command schemas (enums and ranges), invariants for state, nonce echo, 5xx and latency
-  - [ ] 3.2 Extend PROP-POL-1 to stateful runs
+- [x] 3. Stateful machine renderer
+  - [x] 3.1 Rules from inferred command schemas (enums and ranges), invariants for state, nonce echo, 5xx and latency
+  - [x] 3.2 Extend PROP-POL-1 to stateful runs
   - _Requirements: POL-2.1, POL-2.2_
   - _Properties: PROP-POL-1_
 

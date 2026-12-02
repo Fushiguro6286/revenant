@@ -1,0 +1,91 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Hypothesis profiles and the shared conftest": [
+      {
+        "executionId": "a6bf7d0e-e9c5-46ae-b4e6-3fb41c8f4623",
+        "chatSessionId": "sess_e46b89a6-fe03-4cbf-ab1c-c18fbf9284cd",
+        "timestamp": 1796220267119
+      },
+      {
+        "executionId": "a6bf7d0e-e9c5-46ae-b4e6-3fb41c8f4623",
+        "chatSessionId": "sess_e46b89a6-fe03-4cbf-ab1c-c18fbf9284cd",
+        "timestamp": 1796220443774
+      }
+    ],
+    "2. Replay property renderer": [
+      {
+        "executionId": "09dd4224-9542-4f3a-9f8d-d379907b5bf2",
+        "chatSessionId": "sess_92785674-6575-497a-91a3-d9ec15db3ff8",
+        "timestamp": 1796221899684
+      }
+    ],
+    "2.1 Write PROP-POL-1 (replay half) as a failing meta-test on synthetic Grave Models": [
+      {
+        "executionId": "09dd4224-9542-4f3a-9f8d-d379907b5bf2",
+        "chatSessionId": "sess_92785674-6575-497a-91a3-d9ec15db3ff8",
+        "timestamp": 1796221903983
+      },
+      {
+        "executionId": "09dd4224-9542-4f3a-9f8d-d379907b5bf2",
+        "chatSessionId": "sess_92785674-6575-497a-91a3-d9ec15db3ff8",
+        "timestamp": 1796222014801
+      }
+    ],
+    "2.2 Render schema, constant, echo, volatile-format and state checks per held-out request type": [
+      {
+        "executionId": "09dd4224-9542-4f3a-9f8d-d379907b5bf2",
+        "chatSessionId": "sess_92785674-6575-497a-91a3-d9ec15db3ff8",
+        "timestamp": 1796222015303
+      }
+    ],
+    "3. Stateful machine renderer": [
+      {
+        "executionId": "ba13dae6-1cd6-4035-b685-1f500599ae44",
+        "chatSessionId": "sess_8f9bda8b-d462-407d-ac7b-655dd94c0b15",
+        "timestamp": 1796222478870
+      }
+    ],
+    "3.1 Rules from inferred command schemas (enums and ranges), invariants for state, nonce echo, 5xx and latency": [
+      {
+        "executionId": "ba13dae6-1cd6-4035-b685-1f500599ae44",
+        "chatSessionId": "sess_8f9bda8b-d462-407d-ac7b-655dd94c0b15",
+        "timestamp": 1796222484119
+      }
+    ],
+    "3.2 Extend PROP-POL-1 to stateful runs": [
+      {
+        "executionId": "ba13dae6-1cd6-4035-b685-1f500599ae44",
+        "chatSessionId": "sess_8f9bda8b-d462-407d-ac7b-655dd94c0b15",
+        "timestamp": 1796224232506
+      }
+    ],
+    "4. Device-loop integration test with the GhostCorp device program": [
+      {
+        "executionId": "f4ff8315-3b59-404f-a2ee-533223313b72",
+        "chatSessionId": "sess_ade8eab2-8b30-4738-b95d-7d5eea2f7800",
+        "timestamp": 1796226552706
+      },
+      {
+        "executionId": "f4ff8315-3b59-404f-a2ee-533223313b72",
+        "chatSessionId": "sess_ade8eab2-8b30-4738-b95d-7d5eea2f7800",
+        "timestamp": 1796226740964
+      },
+      {
+        "executionId": "6c5ae928-7e81-48b2-87ec-63288a33c9e8",
+        "chatSessionId": "sess_ee00e166-d6b4-4fcc-a46b-aa7df155e2bb",
+        "timestamp": 1796226880801
+      },
+      {
+        "executionId": "eac40fac-e0cc-42de-a01c-1e13fdcd25f7",
+        "chatSessionId": "sess_ade8eab2-8b30-4738-b95d-7d5eea2f7800",
+        "timestamp": 1796227571901
+      },
+      {
+        "executionId": "eac40fac-e0cc-42de-a01c-1e13fdcd25f7",
+        "chatSessionId": "sess_ade8eab2-8b30-4738-b95d-7d5eea2f7800",
+        "timestamp": 1796227644251
+      }
+    ]
+  }
+}
