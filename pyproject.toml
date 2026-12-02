@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "REVENANT monorepo root (virtual). Real packages live in packages/ and services/."
 requires-python = ">=3.12"
 license = "Apache-2.0"
-dependencies = ["necro"]
+dependencies = ["necro", "ghostcorp"]
 
 [dependency-groups]
 dev = [
@@ -17,20 +17,23 @@ dev = [
   "types-pyyaml",
   "types-jsonschema",
   "bandit[toml]>=1.8",
+  "fastapi>=0.165.0",
+  "httpx>=0.29.0",
 ]
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
-members = ["packages/necro"]
+members = ["packages/necro", "devices/ghostcorp"]
 
 [tool.uv.sources]
 necro = { workspace = true }
+ghostcorp = { workspace = true }
 
 [tool.pytest.ini_options]
-testpaths = ["packages/necro/tests", "tools/checks"]
-pythonpath = ["tools/checks"]
+testpaths = ["packages/necro/tests", "devices/ghostcorp/tests", "tools/checks", "tools/exhume"]
+pythonpath = ["tools/checks", "tools/exhume"]
 addopts = "-q --strict-markers"
 markers = [
   "prop(id): links a test to a spec correctness property, e.g. @pytest.mark.prop('PROP-CAP-2')",
