@@ -1,0 +1,189 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Normalize, pair and split": [
+      {
+        "executionId": "cf311bf5-8639-488c-806b-8cf57e05ff92",
+        "chatSessionId": "sess_c3ffb1ad-fe5d-4021-ad6f-c9b50bdf3729",
+        "timestamp": 1796214802723
+      },
+      {
+        "executionId": "cf311bf5-8639-488c-806b-8cf57e05ff92",
+        "chatSessionId": "sess_c3ffb1ad-fe5d-4021-ad6f-c9b50bdf3729",
+        "timestamp": 1796215069130
+      }
+    ],
+    "1.1 Write PROP-DEC-1 as a failing test": [
+      {
+        "executionId": "cf311bf5-8639-488c-806b-8cf57e05ff92",
+        "chatSessionId": "sess_c3ffb1ad-fe5d-4021-ad6f-c9b50bdf3729",
+        "timestamp": 1796214806663
+      },
+      {
+        "executionId": "cf311bf5-8639-488c-806b-8cf57e05ff92",
+        "chatSessionId": "sess_c3ffb1ad-fe5d-4021-ad6f-c9b50bdf3729",
+        "timestamp": 1796214889272
+      }
+    ],
+    "1.2 Implement pairing, MQTT topic grouping and the chronological 80/20 split": [
+      {
+        "executionId": "cf311bf5-8639-488c-806b-8cf57e05ff92",
+        "chatSessionId": "sess_c3ffb1ad-fe5d-4021-ad6f-c9b50bdf3729",
+        "timestamp": 1796214889717
+      },
+      {
+        "executionId": "cf311bf5-8639-488c-806b-8cf57e05ff92",
+        "chatSessionId": "sess_c3ffb1ad-fe5d-4021-ad6f-c9b50bdf3729",
+        "timestamp": 1796214946094
+      }
+    ],
+    "1.3 Make every later stage accept only the train list (type-level `Train` wrapper)": [
+      {
+        "executionId": "cf311bf5-8639-488c-806b-8cf57e05ff92",
+        "chatSessionId": "sess_c3ffb1ad-fe5d-4021-ad6f-c9b50bdf3729",
+        "timestamp": 1796214949090
+      },
+      {
+        "executionId": "cf311bf5-8639-488c-806b-8cf57e05ff92",
+        "chatSessionId": "sess_c3ffb1ad-fe5d-4021-ad6f-c9b50bdf3729",
+        "timestamp": 1796215068938
+      }
+    ],
+    "2.1 Write PROP-DEC-2 as a failing test": [
+      {
+        "executionId": "0b084fee-2cf5-4051-b891-f4e82ff4ef9b",
+        "chatSessionId": "sess_186b25b1-5d22-4ee5-af93-024000814ae9",
+        "timestamp": 1796215088865
+      },
+      {
+        "executionId": "0b084fee-2cf5-4051-b891-f4e82ff4ef9b",
+        "chatSessionId": "sess_186b25b1-5d22-4ee5-af93-024000814ae9",
+        "timestamp": 1796215158453
+      }
+    ],
+    "2.2 Implement segment-cardinality templating with placeholder-based names": [
+      {
+        "executionId": "0b084fee-2cf5-4051-b891-f4e82ff4ef9b",
+        "chatSessionId": "sess_186b25b1-5d22-4ee5-af93-024000814ae9",
+        "timestamp": 1796215159189
+      },
+      {
+        "executionId": "0b084fee-2cf5-4051-b891-f4e82ff4ef9b",
+        "chatSessionId": "sess_186b25b1-5d22-4ee5-af93-024000814ae9",
+        "timestamp": 1796215220467
+      }
+    ],
+    "2. Templating": [
+      {
+        "executionId": "0b084fee-2cf5-4051-b891-f4e82ff4ef9b",
+        "chatSessionId": "sess_186b25b1-5d22-4ee5-af93-024000814ae9",
+        "timestamp": 1796215220604
+      }
+    ],
+    "3.1 Write PROP-DEC-7 as a failing test": [
+      {
+        "executionId": "f114cc4a-2ab2-49ef-8b33-0f8c80c868c8",
+        "chatSessionId": "sess_9a982863-8fcb-48d7-9415-156544aabea3",
+        "timestamp": 1796215244677
+      },
+      {
+        "executionId": "f114cc4a-2ab2-49ef-8b33-0f8c80c868c8",
+        "chatSessionId": "sess_9a982863-8fcb-48d7-9415-156544aabea3",
+        "timestamp": 1796215321128
+      }
+    ],
+    "3.2 Cluster by (transport, direction, template, key set); infer types, enums, ranges, formats": [
+      {
+        "executionId": "f114cc4a-2ab2-49ef-8b33-0f8c80c868c8",
+        "chatSessionId": "sess_9a982863-8fcb-48d7-9415-156544aabea3",
+        "timestamp": 1796215321828
+      },
+      {
+        "executionId": "f114cc4a-2ab2-49ef-8b33-0f8c80c868c8",
+        "chatSessionId": "sess_9a982863-8fcb-48d7-9415-156544aabea3",
+        "timestamp": 1796215525992
+      }
+    ],
+    "3. Clustering and schema inference": [
+      {
+        "executionId": "f114cc4a-2ab2-49ef-8b33-0f8c80c868c8",
+        "chatSessionId": "sess_9a982863-8fcb-48d7-9415-156544aabea3",
+        "timestamp": 1796215526203
+      }
+    ],
+    "4.1 Write PROP-DEC-3 and PROP-DEC-4 as failing tests": [
+      {
+        "executionId": "7cf70478-d4f7-4a66-bbc3-ba7f7ce6cf5c",
+        "chatSessionId": "sess_00f3d469-5d8a-4259-a850-cb716640b1a2",
+        "timestamp": 1796215545726
+      },
+      {
+        "executionId": "7cf70478-d4f7-4a66-bbc3-ba7f7ce6cf5c",
+        "chatSessionId": "sess_00f3d469-5d8a-4259-a850-cb716640b1a2",
+        "timestamp": 1796215624646
+      }
+    ],
+    "4.2 Implement echo, state, derived, constant, volatile, unknown with fixed precedence": [
+      {
+        "executionId": "7cf70478-d4f7-4a66-bbc3-ba7f7ce6cf5c",
+        "chatSessionId": "sess_00f3d469-5d8a-4259-a850-cb716640b1a2",
+        "timestamp": 1796215625489
+      },
+      {
+        "executionId": "7cf70478-d4f7-4a66-bbc3-ba7f7ce6cf5c",
+        "chatSessionId": "sess_00f3d469-5d8a-4259-a850-cb716640b1a2",
+        "timestamp": 1796215788492
+      }
+    ],
+    "4. Response-rule classifier": [
+      {
+        "executionId": "7cf70478-d4f7-4a66-bbc3-ba7f7ce6cf5c",
+        "chatSessionId": "sess_00f3d469-5d8a-4259-a850-cb716640b1a2",
+        "timestamp": 1796215788678
+      }
+    ],
+    "5. State machine and timing": [
+      {
+        "executionId": "39d95eec-d749-473e-8dea-0295aa6a2a06",
+        "chatSessionId": "sess_3a08023e-c162-47e3-865a-9e82fe6a6f22",
+        "timestamp": 1796215810951
+      }
+    ],
+    "6. Grave Model assembly with provenance and deterministic serialization": [
+      {
+        "executionId": "28676145-5440-4d83-adf0-7a5ae07301ed",
+        "chatSessionId": "sess_ee820104-714c-44d5-859e-c756f63a73d2",
+        "timestamp": 1796216061616
+      },
+      {
+        "executionId": "28676145-5440-4d83-adf0-7a5ae07301ed",
+        "chatSessionId": "sess_ee820104-714c-44d5-859e-c756f63a73d2",
+        "timestamp": 1796216341690
+      }
+    ],
+    "6.1 Write PROP-DEC-5 and PROP-DEC-6 as failing tests": [
+      {
+        "executionId": "28676145-5440-4d83-adf0-7a5ae07301ed",
+        "chatSessionId": "sess_ee820104-714c-44d5-859e-c756f63a73d2",
+        "timestamp": 1796216064975
+      },
+      {
+        "executionId": "28676145-5440-4d83-adf0-7a5ae07301ed",
+        "chatSessionId": "sess_ee820104-714c-44d5-859e-c756f63a73d2",
+        "timestamp": 1796216139268
+      }
+    ],
+    "6.2 Implement `run()` and the `necro decipher` CLI": [
+      {
+        "executionId": "28676145-5440-4d83-adf0-7a5ae07301ed",
+        "chatSessionId": "sess_ee820104-714c-44d5-859e-c756f63a73d2",
+        "timestamp": 1796216139426
+      },
+      {
+        "executionId": "28676145-5440-4d83-adf0-7a5ae07301ed",
+        "chatSessionId": "sess_ee820104-714c-44d5-859e-c756f63a73d2",
+        "timestamp": 1796216341558
+      }
+    ]
+  }
+}
