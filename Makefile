@@ -5,7 +5,7 @@ UV ?= uv
 SEED ?= 7
 N ?= 20
 
-.PHONY: help sync test lint format typecheck contracts specs check precommit reverify \
+.PHONY: help sync test lint format typecheck contracts specs verify check precommit reverify \
         dev demo capture benchmark break mutate resurrect
 
 help: ## List targets
@@ -33,6 +33,9 @@ contracts: sync ## Regenerate contracts/*.schema.json from the pydantic models
 
 specs: sync ## Check requirement/property ids across .kiro/specs
 	$(UV) run python tools/checks/check_specs.py
+
+verify: sync ## Redaction verifier over captures/ and contracts/fixtures/ (CAP-3.4)
+	$(UV) run python -m necro.capture.verify captures/ contracts/fixtures/
 
 check: lint typecheck test ## Everything CI runs for Python
 

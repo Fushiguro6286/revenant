@@ -24,7 +24,8 @@ jobs:
         run: uv run python -m necro.contracts.export --check
       - name: Bandit
         run: uv run bandit -c pyproject.toml -r packages -q
-      # Phase 1 adds: redaction verifier over captures/ and contracts/fixtures/ (CAP-3.4)
+      - name: Redaction verifier (CAP-3.4)
+        run: uv run python -m necro.capture.verify captures/ contracts/fixtures/
 
   secrets:
     runs-on: ubuntu-latest

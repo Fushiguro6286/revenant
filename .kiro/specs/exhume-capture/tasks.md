@@ -15,7 +15,7 @@
   - _Requirements: CAP-3.1, CAP-3.2, CAP-3.3, GRD-4_
   - _Properties: PROP-CAP-2, PROP-CAP-3_
 
-- [ ] 3. Redaction verifier CLI and CI step over `captures/` and `contracts/fixtures/`
+- [x] 3. Redaction verifier CLI and CI step over `captures/` and `contracts/fixtures/`
   - _Requirements: CAP-3.4_
 
 - [ ] 4. mitmproxy addon producing paired HTTP events, bound to 127.0.0.1 unless a LAN interface is named
