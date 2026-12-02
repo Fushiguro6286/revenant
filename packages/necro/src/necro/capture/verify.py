@@ -61,7 +61,9 @@ _MIN_TOKEN_ENTROPY = 3.0
 
 # Precise coordinates: 3+ decimals, not part of a timestamp / version / longer number,
 # and only on a line that names a location-like key (avoids flagging e.g. confidence floats).
-_PRECISE_DECIMAL_RE = re.compile(r"(?<![\d.:])-?\d{1,3}\.\d{3,}(?![\d.])")
+# A number directly after ``:`` is allowed (compact JSON ``"lat":51.5``), but not when the
+# colon follows a digit (clock times such as ``12:30:45.123``).
+_PRECISE_DECIMAL_RE = re.compile(r"(?<![\d.])(?<!\d:)-?\d{1,3}\.\d{3,}(?![\d.])")
 _LOCATION_KEY_RE = re.compile(r"lat|lon|lng|coord|location|geo", re.IGNORECASE)
 
 # Hashes are public integrity values, not secrets: skip when the key says so.
@@ -69,10 +71,17 @@ _HASH_KEY_PREFIX_RE = re.compile(r'(sha\d*|hash|digest|checksum)\w*"\s*:\s*"$', 
 
 # String values under secret-bearing keys must be placeholders.
 _SECRET_KEY_RE = re.compile(
-    r'"(?P<key>[\w\-]*(?:password|passwd|token|api[_-]?key|secret|ssid|psk|serial)[\w\-]*)"'
+    r'"(?P<key>[\w\-]*(?:password|passwd|token|api[_-]?key|secret|ssid|psk|serial'
+    r"|authorization|set-cookie|cookie|x-auth)[\w\-]*)\""
     r'\s*:\s*"(?P<value>[^"]*)"',
     re.IGNORECASE,
 )
+
+# ``Bearer <value>``: the value must be a placeholder. Matched on the raw line.
+_BEARER_RE = re.compile(r"\bBearer\s+(?P<value>[^\s\"',;\\]+)", re.IGNORECASE)
+
+# ``Bearer <TOKEN_1>`` is the one structured value allowed under ``authorization``.
+_BEARER_PLACEHOLDER_RE = re.compile(r"Bearer\s+<[A-Z]+_\d+>", re.IGNORECASE)
 
 # Addresses on the reserved .example TLD are documentation values, not real mailboxes.
 _EXAMPLE_TLD_EMAIL_RE = re.compile(r"@[a-zA-Z0-9.\-]*\.example$", re.IGNORECASE)
@@ -151,8 +160,20 @@ def scan_file(path: Path) -> list[tuple[int, str, str]]:
         # placeholder value is recognised as such).
         for match in _SECRET_KEY_RE.finditer(raw_line):
             value = match.group("value")
-            if value and not _is_already_placeholder(value):
+            if (
+                value
+                and not _is_already_placeholder(value)
+                and not (
+                    "authorization" in match.group("key").lower()
+                    and _BEARER_PLACEHOLDER_RE.fullmatch(value)
+                )
+            ):
                 violations.append((lineno, "SECRET", value))
+
+        # Any Bearer value that is not a placeholder (covers short-segment JWTs).
+        for match in _BEARER_RE.finditer(raw_line):
+            if not _is_already_placeholder(match.group("value")):
+                violations.append((lineno, "TOKEN", match.group("value")))
     return violations
 
 

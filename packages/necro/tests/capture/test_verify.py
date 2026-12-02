@@ -346,6 +346,53 @@ class TestKeyedSecrets:
         assert scan_file(f) == []
 
 
+class TestFollowUpGaps:
+    """Gaps found by planting secrets (CAP-3.4, GRD-4)."""
+
+    def test_compact_json_coordinates_are_flagged(self, tmp_path: Path) -> None:
+        """Coordinates directly after ':' (compact JSON) are flagged as LOCATION."""
+        f = tmp_path / "bad.json"
+        f.write_text('{"lat":51.5072}\n', encoding="utf-8")
+        assert any(t == "LOCATION" for _, t, _ in scan_file(f))
+
+    def test_timestamps_on_location_lines_are_not_flagged(self, tmp_path: Path) -> None:
+        """Clock times with fractional seconds are not coordinates."""
+        f = tmp_path / "ok.json"
+        f.write_text(
+            '{"location_seen":"12:30:45.123","geo_at":"2026-01-02T12:30:45.123Z",'
+            '"coord_ts":"30:45.123"}\n',
+            encoding="utf-8",
+        )
+        assert scan_file(f) == []
+
+    def test_header_keys_require_placeholder_values(self, tmp_path: Path) -> None:
+        """Header keys (any case) must hold placeholders; 'Bearer <TOKEN_n>' is allowed."""
+        keys = ["authorization", "Cookie", "SET-COOKIE", "X-Auth", "x-api-key"]
+        missed = []
+        for key in keys:
+            f = tmp_path / "bad.json"
+            f.write_text(json.dumps({key: "hunter2"}) + "\n", encoding="utf-8")
+            if not any(t == "SECRET" for _, t, _ in scan_file(f)):
+                missed.append(key)
+        assert missed == []
+        ok = tmp_path / "ok.json"
+        ok.write_text(
+            '{"Authorization": "Bearer <TOKEN_1>", "cookie": "<TOKEN_2>", '
+            '"x-api-key": "<APIKEY_1>"}\n',
+            encoding="utf-8",
+        )
+        assert scan_file(ok) == []
+
+    def test_bearer_with_non_placeholder_value_is_flagged(self, tmp_path: Path) -> None:
+        """Any 'Bearer <value>' that is not a placeholder is flagged, even a short-segment JWT."""
+        f = tmp_path / "bad.json"
+        f.write_text('{"note": "Bearer eyJhbGci.eyJzdWIi.c2ln"}\n', encoding="utf-8")
+        assert any(t == "TOKEN" for _, t, _ in scan_file(f))
+        ok = tmp_path / "ok.json"
+        ok.write_text('{"note": "Bearer <TOKEN_3>"}\n', encoding="utf-8")
+        assert scan_file(ok) == []
+
+
 class TestCli:
     def test_main_exit_codes(self, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
         """main() returns 0 when clean, 1 on findings naming file:line, 2 without args."""
