@@ -41,3 +41,8 @@ Thumbs.db
 .idea/
 .vscode/
 .qodo/
+
+# Ghost Zoo sealed truth: regenerated from the seed on every benchmark run (ZOO-2.3).
+# Test runs leave hundreds of these behind; they are output, not source.
+devices/sealed/
+devices/*/sealed/
