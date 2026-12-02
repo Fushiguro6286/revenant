@@ -119,19 +119,13 @@ def _strip_placeholders(line: str) -> str:
 # ---------------------------------------------------------------------------
 
 
-def scan_file(path: Path) -> list[tuple[int, str, str]]:
-    """Scan *path* line-by-line for unredacted secrets.
+def scan_text(text: str) -> list[tuple[int, str, str]]:
+    """Scan *text* line-by-line for unredacted secrets.
 
     Returns a list of ``(line_number, type_name, matched_text)`` tuples.
-    Line numbers are 1-based.
+    Line numbers are 1-based. Shared by :func:`scan_file` and the LLM prompt gate.
     """
     violations: list[tuple[int, str, str]] = []
-    try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        # Unreadable files are silently skipped; the caller decides what to do.
-        return violations
-
     for lineno, raw_line in enumerate(text.splitlines(), start=1):
         # Strip already-redacted placeholders before testing so they don't
         # trigger a false positive from the TOKEN pattern.
@@ -175,6 +169,16 @@ def scan_file(path: Path) -> list[tuple[int, str, str]]:
             if not _is_already_placeholder(match.group("value")):
                 violations.append((lineno, "TOKEN", match.group("value")))
     return violations
+
+
+def scan_file(path: Path) -> list[tuple[int, str, str]]:
+    """Scan *path* for unredacted secrets (see :func:`scan_text`)."""
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        # Unreadable files are silently skipped; the caller decides what to do.
+        return []
+    return scan_text(text)
 
 
 def collect_paths(roots: list[Path]) -> list[Path]:
