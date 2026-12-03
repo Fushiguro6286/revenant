@@ -141,7 +141,8 @@ def served(tmp_path: Path) -> Iterator[tuple[PostMortemRecorder, str]]:
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
-        yield rec, f"http://{host}:{port}"
+        host_str = host.decode() if isinstance(host, bytes) else host
+        yield rec, f"http://{host_str}:{port}"
     finally:
         server.shutdown()
         server.server_close()

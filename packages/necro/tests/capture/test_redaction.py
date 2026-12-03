@@ -826,6 +826,7 @@ def test_none_path_and_topic_stay_none() -> None:
     )
     r = Redactor()
     out = r.redact(http_event)
+    assert isinstance(out, HttpEvent)
     assert out.http.path is None, f"path became {out.http.path!r} instead of None"
 
     # MQTT event with no topic
@@ -846,6 +847,7 @@ def test_none_path_and_topic_stay_none() -> None:
         ),
     )
     out2 = r.redact(mqtt_event)
+    assert isinstance(out2, MqttEvent)
     assert out2.mqtt.topic is None, f"topic became {out2.mqtt.topic!r} instead of None"
     assert out2.mqtt.client_id is None, f"client_id became {out2.mqtt.client_id!r} instead of None"
 

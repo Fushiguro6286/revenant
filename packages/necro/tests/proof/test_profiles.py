@@ -48,6 +48,7 @@ def test_load_profile_returns_recorded_name() -> None:
     previous = settings.default
     try:
         assert load_profile({"HYPOTHESIS_PROFILE": "demo"}) == "demo"
+        assert settings.default is not None
         assert settings.default.derandomize is True
     finally:
         settings.register_profile("_restore", previous)

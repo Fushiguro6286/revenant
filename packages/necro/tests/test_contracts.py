@@ -133,7 +133,7 @@ def test_ritual_request_needs_exactly_one_target() -> None:
 def test_benchmark_report_accounts_for_every_seed() -> None:  # ZOO-4.4
     from necro.contracts.api import BenchmarkReport
 
-    base = {
+    base: dict[str, Any] = {
         "report_version": 1,
         "n_requested": 2,
         "master_seed": 1,

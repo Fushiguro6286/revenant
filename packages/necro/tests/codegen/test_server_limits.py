@@ -154,8 +154,8 @@ def _valid_body(seq: int, power: bool) -> dict[str, Any]:
 
 oversized_note = st.integers(min_value=DEFAULT_LIMIT + 1, max_value=DEFAULT_LIMIT + 4096)
 
-bad_power = st.sampled_from([1, 0, "yes", "true", None, [], {}, 1.5])
-bad_seq = st.sampled_from(["1", 1.5, None, True, [], {}])
+bad_power: st.SearchStrategy[object] = st.sampled_from([1, 0, "yes", "true", None, [], {}, 1.5])
+bad_seq: st.SearchStrategy[object] = st.sampled_from(["1", 1.5, None, True, [], {}])
 
 invalid_bodies: st.SearchStrategy[bytes] = st.one_of(
     # Valid per schema but larger than the limit: must be refused by size, not parsed.
