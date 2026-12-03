@@ -18,6 +18,7 @@ from necro.codegen.power import recipe_power_files
 from necro.codegen.render import generate, make_env
 from necro.contracts.grave import GraveModel, UnknownRule
 from necro.epitaph.render import render_epitaph
+from necro.seance.label import is_reconstructed
 
 _NON_SLUG = re.compile(r"[^a-z0-9]+")
 _SPACE = re.compile(r"\s+")
@@ -75,7 +76,7 @@ def render_readme(grave: GraveModel, proof_note: str) -> str:
     """The owner-facing README. `proof_note` is one line describing the proof state."""
     plan = _ReadmePlan(
         label=_md(grave.device.label),
-        seance=grave.mode == "post-mortem",
+        seance=is_reconstructed(grave),
         mqtt=bool(build_mqtt_plan(grave).endpoints),
         proof_note=_md(proof_note),
         unknowns=_unknown_warnings(grave),
@@ -97,7 +98,7 @@ def package_recipe(grave: GraveModel, recipes_root: Path, *, epitaph: str | None
 
     mqtt = bool(build_mqtt_plan(grave).endpoints)
     ha = build_ha_plan(grave) is not None
-    seance = grave.mode == "post-mortem"
+    seance = is_reconstructed(grave)
     env = make_env()
 
     files: dict[Path, bytes] = {

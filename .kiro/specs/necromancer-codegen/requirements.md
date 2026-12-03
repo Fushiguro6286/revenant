@@ -19,6 +19,9 @@ cloud did, so that my device works again.
 2. **GEN-1.2** THE SYSTEM SHALL generate an MQTT component that subscribes to every device-to-cloud topic and publishes the responses its rules require.
 3. **GEN-1.3** THE SYSTEM SHALL implement `constant` as a literal, `echo` as a copy of the request field, `state` from an in-memory per-device store, `volatile` as a fresh value in the detected format, `derived` with a restricted expression evaluator, and `unknown` as the most recent train value marked with a warning comment.
 4. **GEN-1.4** WHEN run twice on the same Grave Model THE SYSTEM SHALL produce byte-identical source files.
+5. **GEN-1.5** WHERE the Grave Model has relays THE SYSTEM SHALL generate, for each relay, an HTTP handler that validates the request, publishes one MQTT message to the relay's topic with parameters substituted from the request path via `param_map`, builds the payload from the relay's field rules, and returns the HTTP response defined by the endpoint's response rule.
+6. **GEN-1.6** IF a path parameter used to build an MQTT topic is empty or contains `/`, `+`, `#` or a NUL character THEN THE SYSTEM SHALL reject the request with 422 and publish nothing.
+7. **GEN-1.7** THE SYSTEM SHALL generate the HTTP application and MQTT component so they share one MQTT connection and one per-device state store in a running server.
 
 ### Requirement GEN-2: Hardening
 
@@ -50,3 +53,4 @@ revive my device with one command.
 
 1. **GEN-4.1** THE SYSTEM SHALL write `recipes/<vendor>-<model>/` containing `grave.json`, `epitaph.md`, `server/`, `docker-compose.yml`, `proof/`, `proof.json`, a Power manifest and an owner-facing `README.md`.
 2. **GEN-4.2** THE SYSTEM SHALL publish ports in the generated `docker-compose.yml` on `127.0.0.1` only.
+3. **GEN-4.3** THE SYSTEM SHALL list the generated server's runtime dependencies (fastapi, uvicorn, aiomqtt, pydantic) in the recipe, and the workspace SHALL provide them so the proof harness can run the generated server.

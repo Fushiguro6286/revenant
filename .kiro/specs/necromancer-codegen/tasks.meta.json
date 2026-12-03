@@ -109,6 +109,13 @@
         "chatSessionId": "sess_559c3dac-b8a0-4b36-b060-3dad108f0497",
         "timestamp": 1796219929618
       }
+    ],
+    "7. `make resurrect SEED=7` runs capture, decipher, epitaph, codegen and proof end to end": [
+      {
+        "executionId": "ad1eb817-19d6-4f5e-b45d-c2f7796f0212",
+        "chatSessionId": "sess_2b67ced8-ab74-4b58-95a4-13ff1ee46dac",
+        "timestamp": 1796230548117
+      }
     ]
   }
 }
