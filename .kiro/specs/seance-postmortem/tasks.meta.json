@@ -1,0 +1,76 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Post-mortem listener and progress detector": [
+      {
+        "executionId": "5f650c20-6c3c-43d3-b44b-46a81824fbe6",
+        "chatSessionId": "sess_1c9d9304-e95f-4103-9d59-4dc3303f6f9c",
+        "timestamp": 1796300293532
+      }
+    ],
+    "2. Candidate generator (schema, echoes, conventions, LLM hints, pasted docs)": [
+      {
+        "executionId": "0586d9f2-570e-4855-a4ea-e91a64a40579",
+        "chatSessionId": "sess_39fb41af-b56f-4b82-b9c7-8a3721b3518a",
+        "timestamp": 1796300557874
+      }
+    ],
+    "3.1 Write PROP-SEA-2 and PROP-SEA-3 as failing tests with a scripted fake device": [
+      {
+        "executionId": "009d7c23-45fb-4368-ac85-2f9e0cdb439a",
+        "chatSessionId": "sess_062e7899-af67-4443-adf5-d92f850f0ad5",
+        "timestamp": 1796300737896
+      }
+    ],
+    "3.2 Implement serve, observe, keep or retry": [
+      {
+        "executionId": "009d7c23-45fb-4368-ac85-2f9e0cdb439a",
+        "chatSessionId": "sess_062e7899-af67-4443-adf5-d92f850f0ad5",
+        "timestamp": 1796300832391
+      },
+      {
+        "executionId": "3dfeaf73-b34a-4101-9679-1328928c4582",
+        "chatSessionId": "sess_d9ce5b91-4f47-4040-83cf-ea2a17d83d97",
+        "timestamp": 1796308769352
+      }
+    ],
+    "4. Labelling and device-progress proof": [
+      {
+        "executionId": "29f8b51b-9f01-4713-a0b1-98ec8836a5c5",
+        "chatSessionId": "sess_7e401b62-b62c-45b3-88b8-f29e34a47fd1",
+        "timestamp": 1796309570780
+      },
+      {
+        "executionId": "29f8b51b-9f01-4713-a0b1-98ec8836a5c5",
+        "chatSessionId": "sess_7e401b62-b62c-45b3-88b8-f29e34a47fd1",
+        "timestamp": 1796316159716
+      }
+    ],
+    "4.1 Write PROP-SEA-1 as a failing test": [
+      {
+        "executionId": "29f8b51b-9f01-4713-a0b1-98ec8836a5c5",
+        "chatSessionId": "sess_7e401b62-b62c-45b3-88b8-f29e34a47fd1",
+        "timestamp": 1796309573636
+      },
+      {
+        "executionId": "29f8b51b-9f01-4713-a0b1-98ec8836a5c5",
+        "chatSessionId": "sess_7e401b62-b62c-45b3-88b8-f29e34a47fd1",
+        "timestamp": 1796309726023
+      }
+    ],
+    "4.2 Mark rules `source: seance`; device-progress properties; labels in UI, README and proof.json": [
+      {
+        "executionId": "29f8b51b-9f01-4713-a0b1-98ec8836a5c5",
+        "chatSessionId": "sess_7e401b62-b62c-45b3-88b8-f29e34a47fd1",
+        "timestamp": 1796309726498
+      }
+    ],
+    "5. Certificate rejection seals the tomb": [
+      {
+        "executionId": "df39c05e-486a-4a66-bb1a-2e0564c8b51a",
+        "chatSessionId": "sess_3700b7e8-f8e6-4305-9b1b-6c83d65309e0",
+        "timestamp": 1796316173422
+      }
+    ]
+  }
+}
