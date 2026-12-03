@@ -415,7 +415,7 @@ class Redactor:
             ts=event.ts,
             direction=event.direction,
             peer=self._redact_string_values(event.peer),
-            annotation=event.annotation,
+            annotation=self._redact_annotation(event.annotation),
             transport=event.transport,
             http=msg.model_copy(
                 update={
@@ -426,6 +426,16 @@ class Redactor:
                 }
             ),
         )
+
+    def _redact_annotation(self, note: str | None) -> str | None:
+        """Owner notes are free text: redact like any string (CAP-2.4, GRD-4).
+
+        Placeholders can be longer than the secret they replace, so the result is clipped to
+        the contract limit rather than failing validation.
+        """
+        if note is None:
+            return None
+        return self._redact_string_values(note)[:500]
 
     def _redact_headers(self, headers: dict[str, str]) -> dict[str, str]:
         result: dict[str, str] = {}
@@ -497,7 +507,7 @@ class Redactor:
             ts=event.ts,
             direction=event.direction,
             peer=self._redact_string_values(event.peer),
-            annotation=event.annotation,
+            annotation=self._redact_annotation(event.annotation),
             transport=event.transport,
             mqtt=msg.model_copy(
                 update={

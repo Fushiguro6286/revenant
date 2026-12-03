@@ -18,19 +18,19 @@
 - [x] 3. Redaction verifier CLI and CI step over `captures/` and `contracts/fixtures/`
   - _Requirements: CAP-3.4_
 
-- [ ] 4. mitmproxy addon producing paired HTTP events, bound to 127.0.0.1 unless a LAN interface is named
+- [x] 4. mitmproxy addon producing paired HTTP events, bound to 127.0.0.1 unless a LAN interface is named
   - _Requirements: CAP-2.1, CAP-5.3_
 
-- [ ] 5. MQTT logging relay that forwards packets unchanged and logs each one
+- [x] 5. MQTT logging relay that forwards packets unchanged and logs each one
   - _Requirements: CAP-2.2, CAP-5.3_
 
 - [ ] 6. HAR importer (build spec-driven in Kiro; this is the spec arm of Experiment 2)
   - _Requirements: CAP-2.3_
 
-- [ ] 7. Annotations: CLI prompt and API field attach a note to the next event
+- [x] 7. Annotations: CLI prompt and API field attach a note to the next event
   - _Requirements: CAP-2.4_
 
-- [-] 8. Sealed Tomb detection
+- [ ] 8. Sealed Tomb detection
   - [x] 8.1 Write PROP-CAP-4 as a failing test, then implement `entropy` and `classify_payload`
   - [ ] 8.2 Detect device TLS handshake aborts in the addon and seal with `tls_validation`
   - [x] 8.3 Emit `tomb.sealed` with a plain-language reason

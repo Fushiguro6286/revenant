@@ -106,6 +106,37 @@
         "executionId": "4993f44b-3477-49e9-a634-69884b04ab27",
         "chatSessionId": "sess_a3656d29-bbac-4f9a-a1ce-07da3d6891a8",
         "timestamp": 1796214483635
+      },
+      {
+        "executionId": "c4bf3eed-738a-4265-b88e-bda24642c36d",
+        "chatSessionId": "sess_97ce6b75-0af5-42dc-81a0-7fcd30e1064c",
+        "timestamp": 1796281315600
+      }
+    ],
+    "4. mitmproxy addon producing paired HTTP events, bound to 127.0.0.1 unless a LAN interface is named": [
+      {
+        "executionId": "c4bf3eed-738a-4265-b88e-bda24642c36d",
+        "chatSessionId": "sess_97ce6b75-0af5-42dc-81a0-7fcd30e1064c",
+        "timestamp": 1796281315765
+      },
+      {
+        "executionId": "c4bf3eed-738a-4265-b88e-bda24642c36d",
+        "chatSessionId": "sess_97ce6b75-0af5-42dc-81a0-7fcd30e1064c",
+        "timestamp": 1796282065871
+      }
+    ],
+    "5. MQTT logging relay that forwards packets unchanged and logs each one": [
+      {
+        "executionId": "6cd634aa-d9c8-4bca-adf7-e1449d23112f",
+        "chatSessionId": "sess_b54be4c6-7e2e-4136-ba85-b468c87b6624",
+        "timestamp": 1796282239966
+      }
+    ],
+    "7. Annotations: CLI prompt and API field attach a note to the next event": [
+      {
+        "executionId": "f7b57d9a-c8bb-4353-b5dd-e008b6f78dba",
+        "chatSessionId": "sess_4e6632e9-513f-43d1-93bb-b80655f1230c",
+        "timestamp": 1796282647069
       }
     ]
   }

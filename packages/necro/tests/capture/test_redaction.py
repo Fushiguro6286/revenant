@@ -75,6 +75,18 @@ def _serialise_event(event: CaptureEvent) -> str:
     return json.dumps(event.model_dump(mode="json"), ensure_ascii=False)
 
 
+def _key_names(obj: Any) -> set[str]:
+    """Return every dict key in *obj*, recursing into nested dicts and lists."""
+    if isinstance(obj, dict):
+        names = set(obj)
+        for value in obj.values():
+            names |= _key_names(value)
+        return names
+    if isinstance(obj, list):
+        return set().union(*(_key_names(v) for v in obj))
+    return set()
+
+
 def _build_http_event(
     event_id: str,
     pair_id: str,
@@ -286,27 +298,37 @@ def test_no_secret_survives_redaction(
 
     # Build an HTTP event with secrets injected at multiple locations and
     # random key spellings (snake_case, camelCase, kebab-case, UPPER_CASE)
+    secret_headers = {
+        "Authorization": f"Bearer {token}",
+        "X-Api-Key": api_key,
+        header_name: token,
+    }
+    secret_body: dict[str, Any] = {
+        password_key: password,
+        "wifi_psk": wifi,
+        "email": email,
+        "device": {
+            "mac": mac,
+            "serial": serial,
+        },
+        token_key: token,
+        apikey_key: api_key,
+    }
+    secret_query = {"token": [token], "access_token": [token]}
+
+    # Key names legitimately survive redaction, so a secret equal to one of them
+    # (e.g. password="password") is a false positive for the substring check.
+    key_names = _key_names(secret_headers) | _key_names(secret_body) | _key_names(secret_query)
+    for s in secrets_injected:
+        assume(s not in key_names)
+
     event = _build_http_event(
         event_id="e000001",
         pair_id="p000001",
-        secret_headers={
-            "Authorization": f"Bearer {token}",
-            "X-Api-Key": api_key,
-            header_name: token,
-        },
-        secret_body={
-            password_key: password,
-            "wifi_psk": wifi,
-            "email": email,
-            "device": {
-                "mac": mac,
-                "serial": serial,
-            },
-            token_key: token,
-            apikey_key: api_key,
-        },
+        secret_headers=secret_headers,
+        secret_body=secret_body,
         secret_path=f"/api/devices/{serial}/status",
-        secret_query={"token": [token], "access_token": [token]},
+        secret_query=secret_query,
     )
 
     redactor = Redactor()
