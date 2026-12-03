@@ -14,6 +14,7 @@ from typing import Any
 
 from necro.codegen.ha import build_ha_plan
 from necro.codegen.mqtt import build_mqtt_plan
+from necro.codegen.power import recipe_power_files
 from necro.codegen.render import generate, make_env
 from necro.contracts.grave import GraveModel, UnknownRule
 from necro.epitaph.render import render_epitaph
@@ -67,6 +68,21 @@ def _unknown_warnings(grave: GraveModel) -> list[str]:
     return sorted(found)
 
 
+PROOF_NOT_RUN = "not run yet (placeholder)"
+
+
+def render_readme(grave: GraveModel, proof_note: str) -> str:
+    """The owner-facing README. `proof_note` is one line describing the proof state."""
+    plan = _ReadmePlan(
+        label=_md(grave.device.label),
+        seance=grave.mode == "post-mortem",
+        mqtt=bool(build_mqtt_plan(grave).endpoints),
+        proof_note=_md(proof_note),
+        unknowns=_unknown_warnings(grave),
+    )
+    return make_env().get_template("README.md.j2").render(plan=plan)
+
+
 def package_recipe(grave: GraveModel, recipes_root: Path, *, epitaph: str | None = None) -> Path:
     """Write the recipe folder for `grave` and return its path.
 
@@ -101,29 +117,14 @@ def package_recipe(grave: GraveModel, recipes_root: Path, *, epitaph: str | None
                 "confidence": "seance-reconstructed" if seance else "unproven",
             }
         ),
-        root / "plugin.json": _json(
-            {
-                "name": f"revenant-{recipe_id}",
-                "version": "0.1.0",
-                "description": f"Local replacement cloud recipe for {_md(grave.device.label)}.",
-                "recipe_id": recipe_id,
-                "local_only": True,
-                "confidence": "seance-reconstructed" if seance else "pre-mortem",
-            }
-        ),
         server_dir / "Dockerfile": env.get_template("Dockerfile.j2").render().encode("utf-8"),
         server_dir / "requirements.txt": _REQUIREMENTS.encode("utf-8"),
     }
     if mqtt:
         files[root / "mosquitto.conf"] = _MOSQUITTO_CONF.encode("utf-8")
-    readme = _ReadmePlan(
-        label=_md(grave.device.label),
-        seance=seance,
-        mqtt=mqtt,
-        proof_note="not run yet (placeholder)",
-        unknowns=_unknown_warnings(grave),
-    )
-    files[root / "README.md"] = env.get_template("README.md.j2").render(plan=readme).encode()
+    for rel, data in recipe_power_files(recipe_id, grave.device.label, seance=seance).items():
+        files[root / rel] = data
+    files[root / "README.md"] = render_readme(grave, PROOF_NOT_RUN).encode()
     for path in sorted(files):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(files[path])  # bytes: no newline translation

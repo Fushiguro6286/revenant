@@ -1,0 +1,18 @@
+{
+  "$schema": "https://kiro.dev/schemas/plugin.json",
+  "name": "revenant",
+  "version": "0.1.0",
+  "description": "Companies die. Your devices shouldn't. Record your own device's traffic, infer its protocol, prove a local replacement cloud, and resurrect it.",
+  "author": {
+    "name": "REVENANT"
+  },
+  "keywords": [
+    "revenant",
+    "right-to-repair",
+    "interoperability",
+    "iot",
+    "home-assistant",
+    "mqtt",
+    "local-only"
+  ]
+}

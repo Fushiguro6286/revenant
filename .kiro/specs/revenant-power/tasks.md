@@ -10,15 +10,18 @@
 - [ ] 2. Custom agents: protocol-archaeologist (MCP only, deny devices/ghostcorp/**), necromancer, exorcist (read-only), gravedigger
   - _Requirements: PWR-2.1, PWR-2.2, PWR-2.3, ZOO-3.2_
 
-- [ ] 3. Hooks
-  - [ ] 3.1 Capture changed → decipher → Grave Model diff
-  - [ ] 3.2 grave.json / epitaph.md changed → regenerate → prove → proof.json
-  - [ ] 3.3 services/ or codegen changed → Exorcist review
-  - [ ] 3.4 Proof failure → explain counterexample, propose fix
-  - [ ] 3.5 contracts/ changed → regenerate TS types, check fixtures and API
+- [x] 3. Hooks
+  - [x] 3.1 Capture changed → decipher → Grave Model diff
+  - [x] 3.2 grave.json / epitaph.md changed → regenerate → prove → proof.json
+  - [x] 3.3 services/ or codegen changed → Exorcist review
+  - [x] 3.4 Proof failure → explain counterexample, propose fix
+  - [x] 3.5 contracts/ changed → regenerate TS types, check fixtures and API
   - _Requirements: PWR-3.1, PWR-3.2, PWR-3.3, PWR-3.4, PWR-3.5_
 
-- [ ] 4. Power package and per-recipe Powers
+- [x] 4. Power package and per-recipe Powers
+  - [x] 4.1 Write JSON-validity and skill checks for powers/revenant/ and the per-recipe Power as failing tests
+  - [x] 4.2 Package `powers/revenant/`: `plugin.json`, `mcp.json` (stdio), `skills/revenant-ritual`, `skills/revenant-guardrails`
+  - [x] 4.3 Emit a per-recipe Power (`plugin.json`, `mcp.json`, `skills/<recipe>/SKILL.md`) from `package_recipe`
   - _Requirements: PWR-4.1, PWR-4.2_
 
 - [ ] 5. Nightly re-verify workflow with optional headless kiro-cli step
