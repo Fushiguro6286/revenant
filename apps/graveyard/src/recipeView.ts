@@ -77,7 +77,13 @@ export function haEntityPreview(grave: GraveModel): HaEntityPreview | null {
 
 /** Séance recipes carry the lower-confidence badge (UI-5.2). */
 export function isSeanceRecipe(proof: Proof | null, grave: GraveModel | null): boolean {
-  return proof?.confidence === "seance-reconstructed" || grave?.mode === "post-mortem";
+  return (
+    proof?.confidence === "seance-reconstructed" ||
+    grave?.mode === "post-mortem" ||
+    (grave?.response_rules ?? []).some((r) =>
+      r.fields.some((f) => f.provenance.source === "seance"),
+    )
+  );
 }
 
 /** Ghost Zoo seeds are non-negative integers. Returns null for anything else. */

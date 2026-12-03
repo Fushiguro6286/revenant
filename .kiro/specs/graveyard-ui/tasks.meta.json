@@ -106,6 +106,13 @@
         "chatSessionId": "sess_b92d9df3-cba1-4e95-9326-2835ab7f7eb3",
         "timestamp": 1796277408414
       }
+    ],
+    "11. Playwright e2e of the main ritual in CI (candidate task for Kiro Web) and Lighthouse accessibility ≥ 90": [
+      {
+        "executionId": "81402dd4-2fd0-4207-b1c7-31c86acf780c",
+        "chatSessionId": "sess_3e4453e9-df99-4dff-87b6-f509850730a6",
+        "timestamp": 1796284330338
+      }
     ]
   }
 }

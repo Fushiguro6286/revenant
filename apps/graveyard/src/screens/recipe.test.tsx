@@ -46,6 +46,18 @@ describe("recipeView logic", () => {
     expect(isSeanceRecipe(proof, null)).toBe(false);
     expect(isSeanceRecipe({ ...proof, confidence: "seance-reconstructed" }, null)).toBe(true);
   });
+
+  it("flags a pre-mortem grave that contains a séance-sourced rule (SEA-3.2)", async () => {
+    const grave = await fetchGrave("t");
+    expect(grave.mode).toBe("pre-mortem");
+    expect(isSeanceRecipe(null, grave)).toBe(false);
+    const rules = grave.response_rules.map((r, i) =>
+      i === 0
+        ? { ...r, fields: r.fields.map((f) => ({ ...f, provenance: { ...f.provenance, source: "seance" as const } })) }
+        : r,
+    );
+    expect(isSeanceRecipe(null, { ...grave, response_rules: rules })).toBe(true);
+  });
 });
 
 describe("Recipe screen", () => {

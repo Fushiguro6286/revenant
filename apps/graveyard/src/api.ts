@@ -140,6 +140,21 @@ export async function fetchJson<T>(path: string, init?: RequestInit): Promise<T>
   return (await res.json()) as T;
 }
 
+/** Every RitualEvent `type` (ritual-event.schema.json); each is an SSE event name. */
+const EVENT_TYPES = [
+  "stage.started",
+  "stage.completed",
+  "log",
+  "capture.event",
+  "coverage.update",
+  "grave.ready",
+  "epitaph.requirement",
+  "proof.property",
+  "tomb.sealed",
+  "ritual.completed",
+  "ritual.error",
+] as const;
+
 export interface SubscribeOptions {
   /** Fixture mode only: delay between replayed events (ms). */
   delayMs?: number;
@@ -165,7 +180,10 @@ export function subscribe(
   const es = new EventSource(`${API_BASE}/api/rituals/${encodeURIComponent(ritualId)}/events`);
   es.onopen = () => opts.onConnection?.("open");
   es.onerror = () => opts.onConnection?.("reconnecting");
-  es.onmessage = (msg: MessageEvent<string>) => onEvent(JSON.parse(msg.data) as RitualEvent);
+  // The API sends named SSE events (`event: <type>`), which `onmessage` never receives.
+  const handle = (msg: Event) => onEvent(JSON.parse((msg as MessageEvent<string>).data) as RitualEvent);
+  es.onmessage = handle;
+  for (const type of EVENT_TYPES) es.addEventListener(type, handle);
   return () => es.close();
 }
 

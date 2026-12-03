@@ -36,5 +36,5 @@
 - [x] 10. Single Dockerfile, pre-warm, deploy (AWS App Runner preferred), `/health` check
   - _Requirements: UI-4.3, UI-4.4_
 
-- [ ] 11. Playwright e2e of the main ritual in CI (candidate task for Kiro Web) and Lighthouse accessibility ≥ 90
+- [x] 11. Playwright e2e of the main ritual in CI (candidate task for Kiro Web) and Lighthouse accessibility ≥ 90
   - _Requirements: UI-6.1, UI-3.4_
