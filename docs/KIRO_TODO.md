@@ -29,6 +29,15 @@ or missing. Finalize each one inside Kiro and tick it.
   "File Delete", "Pre/Post Task Execution", "Manual" by display name only; the overview example uses
   `"PostFileSave"`, which the table does not list. Create one file-save hook in the Kiro UI and copy
   the JSON it writes.
+- [ ] **Hooks written for PWR-3 are unverified in Kiro.** `.kiro/hooks/*.json` use triggers
+  `PostFileSave` / `PostFileCreate` (names taken from the hook tooling, not confirmed against a
+  UI-created hook), `matcher` as a regex tested against the file path (both `/` and `\` accepted),
+  and `agent` actions only (prompt appended to context). Confirm in Kiro: (a) the trigger names,
+  (b) that the path matcher is matched against the workspace-relative path, (c) that `agent`
+  actions can delegate to the `exorcist` agent and call the revenant MCP tools. Also unknown:
+  whether `captures/` hooks fire on files written by `make capture` (outside the editor). The
+  proof-failure hook (PWR-3.4) triggers on `proof.json` saves, not on a test-run event, because no
+  "test failed" trigger is documented. `packages/necro/tests/test_hooks.py` checks structure only.
 - [ ] Older Kiro IDE builds used `*.kiro.hook` files with `when`/`then`. Confirm the team's Kiro
   version reads `.kiro/hooks/*.json` (`"version": "v1"`).
 - [ ] Manual/user-triggered hooks: docs say CLI V3 lists but cannot invoke them; the suggested
