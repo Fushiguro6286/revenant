@@ -46,3 +46,6 @@ Thumbs.db
 # Test runs leave hundreds of these behind; they are output, not source.
 devices/sealed/
 devices/*/sealed/
+
+e2e/test-results/
+e2e/playwright-report/

@@ -4,9 +4,11 @@
 UV ?= uv
 SEED ?= 7
 N ?= 20
+RECIPE ?= recipes/ghostcorp-specterbulb
+MUTATION ?= drop_field
 
 .PHONY: help sync test lint format typecheck contracts specs verify check precommit reverify \
-        dev demo capture benchmark break mutate resurrect
+        dev demo capture benchmark break mutate regenerate resurrect
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | sort
@@ -54,12 +56,14 @@ capture: sync ## Capture GhostCorp traffic: make capture SEED=7
 	$(UV) run python tools/exhume/capture_ghostcorp.py --seed $(SEED) --out captures/ghostcorp --i-own-this-device
 benchmark: sync ## Blind Ghost Zoo benchmark: make benchmark N=20 (writes docs/benchmark.json)
 	$(UV) run python tools/exhume/benchmark_ghostcorp.py --n $(N)
-resurrect: ## Full ritual for one seed: make resurrect SEED=7
-	$(call todo,Phase 3: .kiro/specs/necromancer-codegen task 7)
-break: ## Break the generated server and watch the proof fail
-	$(call todo,Phase 3: .kiro/specs/proof-of-life task 6)
-mutate: ## Mutation score of the proof
-	$(call todo,Phase 3: .kiro/specs/proof-of-life task 6)
+resurrect: sync ## Full ritual for one seed: make resurrect SEED=7 (capture, decipher, epitaph, codegen, proof)
+	$(UV) run python tools/exhume/resurrect_ghostcorp.py --seed $(SEED) --out captures/ghostcorp --recipes recipes --i-own-this-device
+break: sync ## Break the generated server, watch the proof fail: make break [RECIPE=...] [MUTATION=...]
+	$(UV) run necro break $(RECIPE) --mutation $(MUTATION)
+mutate: sync ## Mutation score of the proof: make mutate [RECIPE=...]
+	$(UV) run necro mutate $(RECIPE)
+regenerate: sync ## Rebuild the server from grave.json and re-prove: make regenerate [RECIPE=...]
+	$(UV) run necro regenerate $(RECIPE)
 dev: ## API + UI with hot reload
 	$(call todo,Phase 4: .kiro/specs/graveyard-ui tasks 1 and 8)
 demo: ## Hosted demo mode locally (no hardware)

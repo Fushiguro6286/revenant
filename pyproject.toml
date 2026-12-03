@@ -4,7 +4,7 @@ version = "0.0.0"
 description = "REVENANT monorepo root (virtual). Real packages live in packages/ and services/."
 requires-python = ">=3.12"
 license = "Apache-2.0"
-dependencies = ["necro", "ghostcorp"]
+dependencies = ["necro", "ghostcorp", "revenant-mcp"]
 
 [dependency-groups]
 dev = [
@@ -29,14 +29,15 @@ api = ["fastapi>=0.165.0", "uvicorn>=0.55.0"]
 package = false
 
 [tool.uv.workspace]
-members = ["packages/necro", "devices/ghostcorp"]
+members = ["packages/necro", "devices/ghostcorp", "mcp/revenant-mcp"]
 
 [tool.uv.sources]
 necro = { workspace = true }
 ghostcorp = { workspace = true }
+revenant-mcp = { workspace = true }
 
 [tool.pytest.ini_options]
-testpaths = ["packages/necro/tests", "devices/ghostcorp/tests", "tools/checks", "tools/exhume", "services/api/tests"]
+testpaths = ["packages/necro/tests", "devices/ghostcorp/tests", "tools/checks", "tools/exhume", "services/api/tests", "mcp/revenant-mcp/tests"]
 pythonpath = ["tools/checks", "tools/exhume", "services/api"]
 addopts = "-q --strict-markers"
 markers = [
