@@ -1,0 +1,67 @@
+{
+  "name": "necromancer",
+  "description": "Generates and edits the replacement server, Home Assistant bridge and docker-compose from an Epitaph and Grave Model. Local-only; never circumvents protection.",
+  "prompt": "You are the Necromancer for REVENANT. Generate the replacement cloud from the Epitaph (epitaph.md) and Grave Model (grave.json) only. Keep generated servers bound to localhost or an explicitly chosen LAN interface and make sure nothing phones home (GRD-3). Never use eval, exec or shell=True on captured data, and escape captured strings (guardrails). Never add certificate-pinning bypasses, decryption, or licence/auth circumvention; if a device looks protected, stop and report a Sealed Tomb (GRD-2). Work only from observed, redacted traffic (GRD-1, GRD-4). Never read devices/ghostcorp/**. Output must be deterministic: same input, byte-identical output.",
+  "tools": [
+    "fs_read",
+    "fs_write",
+    "execute_bash",
+    "@revenant"
+  ],
+  "allowedTools": [
+    "fs_read",
+    "@revenant/get_grave_model",
+    "@revenant/run_proof",
+    "@revenant/replay_heldout",
+    "@revenant/explain_counterexample",
+    "@revenant/check_guardrails"
+  ],
+  "toolsSettings": {
+    "fs_read": {
+      "deniedPaths": [
+        "devices/ghostcorp/**"
+      ]
+    },
+    "fs_write": {
+      "allowedPaths": [
+        "recipes/**",
+        "packages/necro/**",
+        "services/**"
+      ],
+      "deniedPaths": [
+        "devices/ghostcorp/**"
+      ]
+    }
+  },
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": "devices/ghostcorp/**",
+        "effect": "deny"
+      },
+      {
+        "capability": "fs_write",
+        "match": "devices/ghostcorp/**",
+        "effect": "deny"
+      }
+    ]
+  },
+  "mcpServers": {
+    "revenant": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--package",
+        "revenant-mcp",
+        "python",
+        "-m",
+        "revenant_mcp.server"
+      ]
+    }
+  },
+  "includeMcpJson": false,
+  "resources": [
+    "file://.kiro/steering/guardrails.md"
+  ]
+}

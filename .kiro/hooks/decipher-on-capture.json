@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Decipher on capture saved",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])captures[\\\\/].*\\.rvc\\.jsonl$",
+      "action": {
+        "type": "agent",
+        "prompt": "A capture under captures/ was saved (path in the hook event; PWR-3.1). Re-run Decipher with `uv run necro decipher <capture> -o <temp grave.json>`, then show the Grave Model diff against the previous grave.json with the revenant MCP tool diff_grave_models (or git diff). Summarize added, removed and changed endpoints, topics and fields. Work only from the redacted capture (GRD-1, GRD-4) and never read devices/ghostcorp/**."
+      }
+    },
+    {
+      "name": "Decipher on capture created",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|[\\\\/])captures[\\\\/].*\\.rvc\\.jsonl$",
+      "action": {
+        "type": "agent",
+        "prompt": "A capture under captures/ was created (path in the hook event; PWR-3.1). Re-run Decipher with `uv run necro decipher <capture> -o <temp grave.json>`, then show the Grave Model diff against the previous grave.json with the revenant MCP tool diff_grave_models (or git diff). Summarize added, removed and changed endpoints, topics and fields. Work only from the redacted capture (GRD-1, GRD-4) and never read devices/ghostcorp/**."
+      }
+    }
+  ]
+}

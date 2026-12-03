@@ -27,6 +27,15 @@
       ]
     }
   },
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": "devices/ghostcorp/**",
+        "effect": "deny"
+      }
+    ]
+  },
   "mcpServers": {
     "revenant": {
       "command": "uv",

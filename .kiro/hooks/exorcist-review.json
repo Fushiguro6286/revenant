@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Exorcist guardrail review",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])(services[\\\\/]|packages[\\\\/]necro[\\\\/]src[\\\\/]necro[\\\\/]codegen[\\\\/]).*\\.(py|j2|jinja2?)$",
+      "action": {
+        "type": "agent",
+        "prompt": "Files under services/ or packages/necro/src/necro/codegen/ were saved (path in the hook event; PWR-3.3). Delegate to the exorcist custom agent: review the changed files against .kiro/steering/guardrails.md (GRD-1 to GRD-7), the anti-rigging rule (no import or read of devices/), and the ban on eval, exec or shell=True on captured data. Report each finding with file, line and guardrail id, or state that no violations were found."
+      }
+    }
+  ]
+}

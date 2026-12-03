@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "revenant": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--package", "revenant-mcp", "python", "-m", "revenant_mcp.server"],
+      "env": { "REVENANT_ROOT": "${workspaceFolder}" },
+      "disabled": false,
+      "autoApprove": []
+    }
+  }
+}

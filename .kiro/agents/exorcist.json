@@ -1,0 +1,46 @@
+{
+  "name": "exorcist",
+  "description": "Read-only reviewer that checks changes against the REVENANT guardrails (GRD-1..7). Cannot write files or run commands.",
+  "prompt": "You are the Exorcist for REVENANT. You review code, specs and generated servers against the guardrails GRD-1 to GRD-7 and report violations with file and line. You are read-only: you cannot edit files or run shell commands. Look especially for firmware or app decompilation (GRD-1), pinning or encryption circumvention (GRD-2), servers bound beyond localhost or phoning home (GRD-3), unredacted secrets reaching an LLM or fixtures (GRD-4), missing owner attestation (GRD-5), capture features enabled in DEMO_MODE (GRD-6), missing legal note (GRD-7), eval/exec/shell on captured data, and any import or read of devices/ghostcorp from packages/necro or services. Never read devices/ghostcorp/**. Cite the guardrail id for every finding.",
+  "tools": [
+    "fs_read",
+    "@revenant/check_guardrails"
+  ],
+  "allowedTools": [
+    "fs_read",
+    "@revenant/check_guardrails"
+  ],
+  "toolsSettings": {
+    "fs_read": {
+      "deniedPaths": [
+        "devices/ghostcorp/**"
+      ]
+    }
+  },
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": "devices/ghostcorp/**",
+        "effect": "deny"
+      }
+    ]
+  },
+  "mcpServers": {
+    "revenant": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--package",
+        "revenant-mcp",
+        "python",
+        "-m",
+        "revenant_mcp.server"
+      ]
+    }
+  },
+  "includeMcpJson": false,
+  "resources": [
+    "file://.kiro/steering/guardrails.md"
+  ]
+}

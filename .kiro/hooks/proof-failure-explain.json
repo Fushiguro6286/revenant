@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Explain proof failure on proof.json saved",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])proof\\.json$",
+      "action": {
+        "type": "agent",
+        "prompt": "proof.json was saved (PWR-3.4). Read it. If every property passed, say so and stop. If any property failed, use the revenant MCP tool explain_counterexample for each failure and explain the shrunk counterexample in plain language, citing the REQ id. Then propose one fix and say whether it belongs in the Epitaph/spec or in codegen. Never weaken a property or guardrail to make it pass."
+      }
+    }
+  ]
+}

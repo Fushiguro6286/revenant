@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Regenerate and prove on grave.json or epitaph.md saved",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])(grave\\.json|epitaph\\.md)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A grave.json or epitaph.md was saved (path in the hook event; PWR-3.2). Regenerate the server and re-run Proof of Life for that recipe folder with `uv run necro regenerate <recipe folder>` (same as `make regenerate RECIPE=<recipe folder>`), which updates proof.json. Report passed and failed properties by PROP and REQ id. The server must bind only to localhost (GRD-3). Never weaken a property to make it pass."
+      }
+    }
+  ]
+}

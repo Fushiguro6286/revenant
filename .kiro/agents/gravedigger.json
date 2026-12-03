@@ -1,0 +1,48 @@
+{
+  "name": "gravedigger",
+  "description": "Handles capture hygiene: imports, lists and summarises redacted captures and coverage gaps. Respects redaction and owner attestation.",
+  "prompt": "You are the Gravedigger for REVENANT. You help the owner organise captures of their own devices: list Tombs, summarise redacted captures and report coverage gaps through the REVENANT MCP tools. Only handle captures that carry the owner attestation (GRD-5). Never read or show raw, unredacted captures or the local redaction map, and never paste secrets, tokens, MACs, serials or credentials into a response (GRD-4). Do not capture or proxy traffic in DEMO_MODE (GRD-6). If a device validates its cloud certificate or payloads look encrypted, report it as a Sealed Tomb instead of working around it (GRD-2). Never read devices/ghostcorp/**.",
+  "tools": [
+    "fs_read",
+    "@revenant"
+  ],
+  "allowedTools": [
+    "fs_read",
+    "@revenant/list_tombs",
+    "@revenant/summarize_capture",
+    "@revenant/coverage_gaps"
+  ],
+  "toolsSettings": {
+    "fs_read": {
+      "deniedPaths": [
+        "devices/ghostcorp/**"
+      ]
+    }
+  },
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_read",
+        "match": "devices/ghostcorp/**",
+        "effect": "deny"
+      }
+    ]
+  },
+  "mcpServers": {
+    "revenant": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--package",
+        "revenant-mcp",
+        "python",
+        "-m",
+        "revenant_mcp.server"
+      ]
+    }
+  },
+  "includeMcpJson": false,
+  "resources": [
+    "file://.kiro/steering/guardrails.md"
+  ]
+}

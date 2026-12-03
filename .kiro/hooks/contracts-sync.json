@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Regenerate types and check contracts",
+      "trigger": "PostFileSave",
+      "matcher": "(^|[\\\\/])contracts[\\\\/].*\\.(json|yaml|yml)$",
+      "action": {
+        "type": "agent",
+        "prompt": "Files under contracts/ were saved (PWR-3.5). Contract first: packages/necro/src/necro/contracts/*.py is the source of truth, so do not hand-edit generated *.schema.json. Run `make contracts` (uv run python -m necro.contracts.export --out contracts), then `pnpm --dir apps/graveyard gen:types` to regenerate the TypeScript types, then `uv run pytest packages/necro/tests/test_contracts.py` to check that schemas, fixtures and openapi.yaml still match. Report any drift."
+      }
+    }
+  ]
+}

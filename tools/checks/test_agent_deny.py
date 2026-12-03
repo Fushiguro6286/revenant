@@ -45,3 +45,43 @@ def test_agent_is_restricted_to_revenant_mcp_tools() -> None:
 def test_agent_does_not_whitelist_sealed_paths() -> None:
     text = json.dumps(_load()["toolsSettings"].get("fs_read", {}).get("allowedPaths", []))
     assert "devices" not in text
+
+
+# --- All custom agents (PWR-2.1, PWR-2.2, PWR-2.3) ---------------------------------------------
+
+AGENTS_DIR = ROOT / ".kiro" / "agents"
+EXPECTED_AGENTS = {"protocol-archaeologist", "necromancer", "exorcist", "gravedigger"}
+GUARDRAILS = "file://.kiro/steering/guardrails.md"
+WRITE_TOOLS = {"fs_write", "write", "execute_bash", "shell"}
+
+
+def _agent(name: str) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((AGENTS_DIR / f"{name}.json").read_text("utf-8"))
+    return data
+
+
+def test_expected_agents_exist_and_parse() -> None:
+    files = {p.stem for p in AGENTS_DIR.glob("*.json")}
+    assert files >= EXPECTED_AGENTS
+    for name in EXPECTED_AGENTS:
+        agent = _agent(name)
+        assert agent["name"] == name
+        for key in ("description", "prompt", "tools"):
+            assert agent.get(key), f"{name}: {key}"
+
+
+@pytest.mark.parametrize("name", sorted(EXPECTED_AGENTS))
+def test_every_agent_denies_sealed_read_via_permission_rules(name: str) -> None:
+    rules = _agent(name)["permissions"]["rules"]
+    assert {"capability": "fs_read", "match": DENY, "effect": "deny"} in rules
+
+
+def test_exorcist_is_read_only_and_loads_guardrails() -> None:
+    agent = _agent("exorcist")
+    assert not (set(agent["tools"]) & WRITE_TOOLS)
+    assert GUARDRAILS in agent["resources"]
+
+
+@pytest.mark.parametrize("name", sorted(EXPECTED_AGENTS))
+def test_every_agent_loads_guardrails(name: str) -> None:
+    assert GUARDRAILS in _agent(name)["resources"]
