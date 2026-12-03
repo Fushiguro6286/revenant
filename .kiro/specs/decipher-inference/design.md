@@ -14,7 +14,7 @@ flowchart LR
   N --> SP[split 80/20] --> T[train]
   SP --> HO[held-out → Proof of Life only]
   T --> TM[templating] --> CL[clustering] --> SC[schema inference]
-  SC --> RR[response-rule classifier] --> SM[state machine + timing]
+  SC --> RR[response-rule classifier] --> RL[relay inference] --> SM[state machine + timing]
   SM --> GM[grave.json + provenance]
 ```
 
@@ -26,6 +26,8 @@ flowchart LR
 - `necro.decipher.schema(samples) -> dict` (JSON Schema)
 - `necro.decipher.classify(pairs, state) -> list[FieldRule]` with precedence
   echo > state > derived > constant > volatile > unknown
+- `necro.decipher.relays(train, templates, clusters) -> list[Relay]` links an HTTP request to the
+  cloud-to-device MQTT message that follows it within 5 seconds with matching parameters
 - `necro.decipher.run(capture) -> GraveModel`; `necro.decipher.diff(a, b) -> GraveDiff`
 - CLI: `uv run necro decipher <capture> -o grave.json`
 
@@ -33,6 +35,18 @@ flowchart LR
 
 `GraveModel` in `packages/necro/src/necro/contracts/grave.py`; fixture
 `contracts/fixtures/grave.json`.
+
+New contract model `Relay` in the same file:
+
+- `id`: stable relay id
+- `http_type`: MessageType id of the HTTP request
+- `mqtt_type`: MessageType id of the cloud-to-device MQTT message
+- `param_map: dict[str, str]`: path parameter to topic parameter
+- `fields: list[FieldRule]`: one rule per MQTT payload field, using the existing rule kinds
+- `provenance`: train event ids and confidence, as for other inferences
+
+`GraveModel.relays: list[Relay]` defaults to empty and is sorted by id for determinism. The schema
+is regenerated with `make contracts`, and `contracts/fixtures/grave.json` gains one relay.
 
 ## Correctness Properties
 
@@ -85,12 +99,32 @@ confidence is in [0, 1].
 
 **Validates: Requirements DEC-3.1, DEC-3.2**
 
+### Property PROP-DEC-8: Placeholder segments become parameters
+
+*For any* template whose segments include redaction placeholders and any number (≥1) of concrete
+instances, templating returns a parameter at every placeholder position named after its type, and
+no output template contains `<` or `>`.
+
+**Validates: Requirements DEC-2.3, DEC-2.2**
+
+### Property PROP-DEC-9: Relays are recovered
+
+*For any* synthetic capture where an HTTP command is followed within the window by an MQTT message
+copying some request fields, the inferred relay links those types with the right param map and
+echo rules; for any capture where no MQTT message follows, no relay is recorded; relay provenance
+ids are train ids.
+
+**Validates: Requirements DEC-7.1, DEC-7.2, DEC-7.3**
+
 ## Error Handling
 
-Captures that are too small to template (one sample) keep the concrete path and get low confidence.
+Captures that are too small to template (one sample) keep the concrete path and get low confidence,
+except redaction-placeholder segments, which always become parameters (DEC-2.3).
 Conflicting evidence lowers confidence and, if unresolved, yields `unknown` rather than a guess.
 
 ## Testing Strategy
 
 Hypothesis properties above with generators for random small protocols; Ghost Zoo benchmark
-(`make benchmark`) for end-to-end accuracy; the isolation test (PROP-ZOO-3) for DEC-6.4.
+(`make benchmark`) for end-to-end accuracy; the isolation test (PROP-ZOO-3) for DEC-6.4. The benchmark is re-run after the placeholder and
+relay changes (DEC-2.3, DEC-7), with before/after scores recorded. These changes must not be tuned
+against `devices/ghostcorp/sealed/`.

@@ -128,3 +128,49 @@ def test_templates_are_recovered(gen: Generated) -> None:
 
     for t in result.values():
         assert list(t.params) == expected_names
+
+
+@st.composite
+def placeholder_templates(
+    draw: st.DrawFn,
+) -> tuple[bool, tuple[str | tuple[str, tuple[str, ...]], ...]]:
+    """Static and placeholder segments, with 1..6 instances (a single observation is allowed)."""
+    count = draw(st.integers(min_value=1, max_value=6))
+    ptypes = draw(
+        st.lists(st.sampled_from(_PLACEHOLDER_TYPES), min_size=1, max_size=2, unique=True)
+    )
+    statics = draw(st.lists(st.sampled_from(_STATIC), min_size=len(ptypes), max_size=4))
+    segments: list[str | tuple[str, tuple[str, ...]]] = []
+    for i, pt in enumerate(ptypes):
+        segments.append(statics[i])
+        # Values repeat or differ: placeholders may be shared across instances.
+        nums = draw(st.lists(st.integers(1, 3), min_size=count, max_size=count))
+        segments.append((pt, tuple(f"<{pt}_{n}>" for n in nums)))
+    segments.extend(statics[len(ptypes) :])
+    return draw(st.booleans()), tuple(segments)
+
+
+@pytest.mark.prop("PROP-DEC-8")
+@settings(max_examples=100)
+@given(gen=placeholder_templates())
+def test_placeholder_segments_always_become_parameters(
+    gen: tuple[bool, tuple[str | tuple[str, tuple[str, ...]], ...]],
+) -> None:
+    """Every placeholder position becomes a type-named parameter, even for one instance."""
+    from necro.decipher.templates import templates
+
+    leading, segments = gen
+    count = max(len(s[1]) for s in segments if not isinstance(s, str))
+    concrete = [
+        ("/" if leading else "") + "/".join(s if isinstance(s, str) else s[1][i] for s in segments)
+        for i in range(count)
+    ]
+    result = templates(concrete)
+
+    expected = ["{" + s[0].lower() + "}" if not isinstance(s, str) else s for s in segments]
+    expected_pattern = ("/" if leading else "") + "/".join(expected)
+    assert set(result) == set(concrete)
+    for t in result.values():
+        assert t.pattern == expected_pattern  # DEC-2.3
+        assert "<" not in t.pattern and ">" not in t.pattern
+        assert list(t.params) == [s[0].lower() for s in segments if not isinstance(s, str)]

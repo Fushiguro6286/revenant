@@ -184,6 +184,32 @@
         "chatSessionId": "sess_ee820104-714c-44d5-859e-c756f63a73d2",
         "timestamp": 1796216341558
       }
+    ],
+    "7. `diff()` for Grave Models, covering endpoints, message types, rules, relays and state variables (used by the capture hook and the MCP `diff_grave_models` tool)": [
+      {
+        "executionId": "edd658af-3083-4186-aeb7-3876e0192fed",
+        "chatSessionId": "sess_1e2f57fb-6b9a-4318-8203-75a0b1e8fdd1",
+        "timestamp": 1796277796027
+      }
+    ],
+    "8. Run Experiment 1 (deterministic vs LLM-only vs hybrid on 20 seeds) and record it in `docs/EXPERIMENTS.md`": [
+      {
+        "executionId": "fe813adf-2977-4961-bc09-7531c34660e8",
+        "chatSessionId": "sess_21563314-c79f-4a82-81a0-596207817052",
+        "timestamp": 1796316593469
+      },
+      {
+        "executionId": "34d53b22-6e4a-403f-a45c-3b49f020d1d1",
+        "chatSessionId": "sess_4feafc89-b223-4cfd-84c4-f4e387900079",
+        "timestamp": 1796316711741
+      }
+    ],
+    "9. Placeholder segments always become parameters": [
+      {
+        "executionId": "34d53b22-6e4a-403f-a45c-3b49f020d1d1",
+        "chatSessionId": "sess_4feafc89-b223-4cfd-84c4-f4e387900079",
+        "timestamp": 1796316711951
+      }
     ]
   }
 }

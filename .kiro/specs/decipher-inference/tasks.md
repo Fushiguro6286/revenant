@@ -34,8 +34,24 @@
   - _Requirements: DEC-6.1, DEC-6.2, DEC-6.3, DEC-6.4_
   - _Properties: PROP-DEC-5, PROP-DEC-6_
 
-- [ ] 7. `diff()` for Grave Models (used by the capture hook and the MCP `diff_grave_models` tool)
+- [x] 7. `diff()` for Grave Models, covering endpoints, message types, rules, relays and state variables (used by the capture hook and the MCP `diff_grave_models` tool)
   - _Requirements: DEC-6.5_
 
 - [ ] 8. Run Experiment 1 (deterministic vs LLM-only vs hybrid on 20 seeds) and record it in `docs/EXPERIMENTS.md`
   - _Requirements: DEC-6.1_
+
+- [ ] 9. Placeholder segments always become parameters
+  - [ ] 9.1 Write PROP-DEC-8 as a failing test
+  - [ ] 9.2 Implement in templating
+  - _Requirements: DEC-2.3, DEC-2.2_
+  - _Properties: PROP-DEC-8_
+
+- [ ] 10. Relay contract and inference
+  - [ ] 10.1 Add `Relay` and `GraveModel.relays` to the contract, run `make contracts`, update `contracts/fixtures/grave.json`
+  - [ ] 10.2 Write PROP-DEC-9 as a failing test
+  - [ ] 10.3 Implement `relays()` and wire it into `run()` with deterministic ordering
+  - _Requirements: DEC-7.1, DEC-7.2, DEC-7.3, DEC-6.1_
+  - _Properties: PROP-DEC-9_
+
+- [ ] 11. Re-run `make benchmark N=20` and record before/after scores in `docs/benchmark.json` and `docs/EXPERIMENTS.md` (honest numbers, no tuning against sealed truth)
+  - _Requirements: DEC-2.3, DEC-7.1_

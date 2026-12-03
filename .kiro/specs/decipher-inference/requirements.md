@@ -28,6 +28,7 @@ into templates, so that one handler serves every device id.
 
 1. **DEC-2.1** WHEN a path or topic segment position takes several distinct values that match id-like patterns (uuid, hex, numeric, redaction placeholder) THE SYSTEM SHALL replace it with a named parameter.
 2. **DEC-2.2** WHEN the segment is a redaction placeholder THE SYSTEM SHALL name the parameter after its type (e.g. `<SERIAL_1>` becomes `{serial}`).
+3. **DEC-2.3** WHEN a path or topic segment is a redaction placeholder THE SYSTEM SHALL replace it with a named parameter even when only one value is observed, using the same parameter name for the same placeholder type across all templates.
 
 ### Requirement DEC-3: Clustering and schemas
 
@@ -74,4 +75,15 @@ the spec, server and proof all agree.
 2. **DEC-6.2** THE SYSTEM SHALL attach to every inference the train event ids that support it and a confidence between 0 and 1.
 3. **DEC-6.3** WHEN run twice on the same capture THE SYSTEM SHALL produce byte-identical `grave.json`.
 4. **DEC-6.4** THE SYSTEM SHALL NOT import from or read any file under `devices/`.
-5. **DEC-6.5** WHEN asked to compare two Grave Models THE SYSTEM SHALL produce a structured diff of added, removed and changed endpoints, message types, rules and state variables.
+5. **DEC-6.5** WHEN asked to compare two Grave Models THE SYSTEM SHALL produce a structured diff of added, removed and changed endpoints, message types, rules, relays and state variables.
+
+### Requirement DEC-7: Relay inference
+
+**User Story:** As the code generator, I want to know which app commands the cloud forwarded to
+the device, so that the resurrected server can forward them too.
+
+#### Acceptance Criteria
+
+1. **DEC-7.1** WHEN an HTTP request is followed within 5 seconds by a cloud-to-device MQTT message whose topic parameters match the request's path parameters THE SYSTEM SHALL record a relay with the HTTP message type, the MQTT message type, the path-to-topic parameter mapping and a field rule (using the existing rule kinds) for every MQTT payload field.
+2. **DEC-7.2** THE SYSTEM SHALL infer relays from train events only and attach provenance and confidence to each relay.
+3. **DEC-7.3** IF an HTTP request is never followed by a matching MQTT message in the train set THEN THE SYSTEM SHALL NOT record a relay for it.

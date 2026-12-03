@@ -3,7 +3,9 @@
 Inputs are grouped by (leading slash, segment count). In each group, a segment position that takes
 at least ``MIN_DISTINCT`` distinct values, all of them id-like (uuid, hex, numeric or redaction
 placeholder), becomes a named parameter. Placeholders name the parameter after their type
-(``<SERIAL_1>`` -> ``{serial}``). Output is deterministic: everything is sorted. Other segments,
+(``<SERIAL_1>`` -> ``{serial}``). A segment position holding any placeholder always becomes a
+parameter, even with one observed value, so the same type gets the same name in every template
+(DEC-2.3). Output is deterministic: everything is sorted. Other segments,
 and groups with a single sample, keep their concrete text.
 """
 
@@ -62,7 +64,8 @@ def _group_templates(leading: bool, members: list[str]) -> dict[str, Template]:
     used: set[str] = set()
     for pos in range(len(rows[0])):
         values = {row[pos] for row in rows}
-        if len(values) >= MIN_DISTINCT and all(_is_id_like(v) for v in values):
+        has_placeholder = any(_PLACEHOLDER.match(v) for v in values)  # DEC-2.3
+        if has_placeholder or (len(values) >= MIN_DISTINCT and all(_is_id_like(v) for v in values)):
             base = _param_name(sorted(values))
             name, n = base, 1
             while name in used:
