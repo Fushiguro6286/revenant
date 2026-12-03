@@ -1,0 +1,111 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "8.1 Write PROP-UI-1 and PROP-UI-4 as failing tests": [
+      {
+        "executionId": "3a55ee0c-68fe-4325-9c08-4790f29b15f5",
+        "chatSessionId": "sess_8c395454-dc1c-4948-9ae5-d2a2002d1ed5",
+        "timestamp": 1796235856736
+      },
+      {
+        "executionId": "3a55ee0c-68fe-4325-9c08-4790f29b15f5",
+        "chatSessionId": "sess_8c395454-dc1c-4948-9ae5-d2a2002d1ed5",
+        "timestamp": 1796235962971
+      }
+    ],
+    "8.2 Implement `services/api` per `contracts/openapi.yaml`": [
+      {
+        "executionId": "3a55ee0c-68fe-4325-9c08-4790f29b15f5",
+        "chatSessionId": "sess_8c395454-dc1c-4948-9ae5-d2a2002d1ed5",
+        "timestamp": 1796235963151
+      }
+    ],
+    "8. Ritual API with SSE resumption and health endpoint": [
+      {
+        "executionId": "3a55ee0c-68fe-4325-9c08-4790f29b15f5",
+        "chatSessionId": "sess_8c395454-dc1c-4948-9ae5-d2a2002d1ed5",
+        "timestamp": 1796237141722
+      }
+    ],
+    "9.1 Write PROP-UI-2 and PROP-UI-3 as failing tests": [
+      {
+        "executionId": "99dbafd4-aef3-47fa-82c8-564c1140d302",
+        "chatSessionId": "sess_ae515b58-3272-4dd7-aa6e-108078411cb8",
+        "timestamp": 1796237202090
+      },
+      {
+        "executionId": "99dbafd4-aef3-47fa-82c8-564c1140d302",
+        "chatSessionId": "sess_ae515b58-3272-4dd7-aa6e-108078411cb8",
+        "timestamp": 1796237318718
+      }
+    ],
+    "9.2 In-process GhostCorp, preloaded captures, replay backend, capture lock, upload gate": [
+      {
+        "executionId": "99dbafd4-aef3-47fa-82c8-564c1140d302",
+        "chatSessionId": "sess_ae515b58-3272-4dd7-aa6e-108078411cb8",
+        "timestamp": 1796237319283
+      },
+      {
+        "executionId": "99dbafd4-aef3-47fa-82c8-564c1140d302",
+        "chatSessionId": "sess_ae515b58-3272-4dd7-aa6e-108078411cb8",
+        "timestamp": 1796238946921
+      }
+    ],
+    "9. Demo mode": [
+      {
+        "executionId": "99dbafd4-aef3-47fa-82c8-564c1140d302",
+        "chatSessionId": "sess_ae515b58-3272-4dd7-aa6e-108078411cb8",
+        "timestamp": 1796238947050
+      }
+    ],
+    "1. Scaffold `apps/graveyard` (Vite + React + TS strict + Tailwind + Framer Motion), theme tokens, generated contract types, fixture-mode data layer": [
+      {
+        "executionId": "aa956391-fb09-400d-9d52-71d056175194",
+        "chatSessionId": "sess_8e6dc019-ee38-4f06-b5d3-63a48b9b2f5b",
+        "timestamp": 1796238988872
+      }
+    ],
+    "2. Landing and Graveyard screens (against fixtures), all six tomb states": [
+      {
+        "executionId": "9d85c08a-c916-4d68-90ed-2c84179b7367",
+        "chatSessionId": "sess_87df889e-fabd-40c9-adfe-1321b62bad68",
+        "timestamp": 1796239361273
+      }
+    ],
+    "3. Ritual screen: stepper, Soul meter, live event stream, timer, backend label": [
+      {
+        "executionId": "42c41dc3-3ba9-4540-9c91-2b8376b122fb",
+        "chatSessionId": "sess_3217b416-b59a-4afc-bca6-72bd1acb001d",
+        "timestamp": 1796239809773
+      }
+    ],
+    "5. Proof of Life screen: matrix, coverage, mutation score, Break it, counterexample viewer, Regenerate": [
+      {
+        "executionId": "3672c500-3067-4ae4-8803-210284e70b60",
+        "chatSessionId": "sess_fda45d73-69f3-41ec-ada9-75dc96af02a5",
+        "timestamp": 1796239969199
+      }
+    ],
+    "4. Epitaph screen with links to evidence and properties": [
+      {
+        "executionId": "0d1002c5-506a-414a-9653-194ed4534330",
+        "chatSessionId": "sess_6768b2dd-0f4f-43b1-929f-78089fd6a595",
+        "timestamp": 1796240211515
+      }
+    ],
+    "6. Recipe and Ghost Zoo screens": [
+      {
+        "executionId": "07dde686-7a01-44c8-972c-cceb454af937",
+        "chatSessionId": "sess_7daa19d4-1c76-429b-b410-8a628cbd2329",
+        "timestamp": 1796240418538
+      }
+    ],
+    "10. Single Dockerfile, pre-warm, deploy (AWS App Runner preferred), `/health` check": [
+      {
+        "executionId": "d745e860-0150-4751-a0ad-7875b4638034",
+        "chatSessionId": "sess_b92d9df3-cba1-4e95-9326-2835ab7f7eb3",
+        "timestamp": 1796277408414
+      }
+    ]
+  }
+}

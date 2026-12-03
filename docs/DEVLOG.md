@@ -76,3 +76,10 @@ after reading kiro.dev docs; open questions are in `docs/KIRO_TODO.md`.
   MQTT, so the test publishes the command on the broker as the Home Assistant bridge would.
 - Tests: full uv run pytest passes (one strict xfail for the LLM epitaph stage); ruff, mypy strict
   and spec check clean.
+## 2026-12-03 - graveyard-ui task 10: Dockerfile, pre-warm, deploy config (Kiro)
+- **Kiro IDE** added a root multi-stage `Dockerfile` (pnpm UI build, uv sync from the lockfile, slim non-root runtime with a `/health` HEALTHCHECK), `.dockerignore`, `apprunner.yaml` and `docs/DEPLOY.md` (UI-4.3, UI-4.4). Defaults: `DEMO_MODE=1`, `LLM_BACKEND=replay`, `BIND_HOST=0.0.0.0` inside the container only.
+- The API serves the built UI from the same process when `UI_DIST_DIR` is set. `fixtures.prewarm()` runs in the startup lifespan so the first ritual event arrives in under 2 s. Root `pyproject.toml` gained an `api` dependency group.
+- `devices/` is excluded from the image except `devices/ghostcorp/pyproject.toml` (a uv workspace member). The demo replays `contracts/fixtures`, so the sealed ground truth is not shipped.
+- **Not verified:** the Docker daemon was not running, so the image was never built or run, and nothing was deployed to AWS. The <3 min ritual test passes only because rituals replay fixtures.
+- **Known gap:** `docs/` is not copied into the image, so `/api/zoo/{seed}/score` returns 404 in the container (it reads `docs/benchmark.json`).
+- Tests: `uv run pytest services/api tools/checks` passes; ruff and mypy strict clean.

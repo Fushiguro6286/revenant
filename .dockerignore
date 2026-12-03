@@ -1,0 +1,34 @@
+# Keep the build context small and keep secrets and ground truth out of the image.
+.git
+.github
+.kiro
+.venv
+.env
+.env.*
+!.env.example
+.hypothesis
+.pytest_cache
+.mypy_cache
+.ruff_cache
+**/__pycache__
+**/node_modules
+apps/graveyard/dist
+e2e
+docs
+recipes
+powers
+mcp
+tools
+# The hosted demo does not need the simulator or its sealed ground truth: rituals are replayed
+# from contracts/fixtures and services/ never imports devices/ (anti-rigging). Only the
+# ghostcorp manifest is kept, because the uv workspace lists it as a member.
+devices/**
+!devices/ghostcorp/
+devices/ghostcorp/*
+!devices/ghostcorp/pyproject.toml
+# Raw captures and redaction maps (GRD-4)
+**/*.raw.rvc.jsonl
+**/*.redaction-map.json
+**/*.har
+*.pem
+*.key

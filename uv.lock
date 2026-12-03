@@ -959,6 +959,10 @@ dependencies = [
 ]
 
 [package.dev-dependencies]
+api = [
+    { name = "fastapi" },
+    { name = "uvicorn" },
+]
 dev = [
     { name = "bandit" },
     { name = "fastapi" },
@@ -981,6 +985,10 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
+api = [
+    { name = "fastapi", specifier = ">=0.165.0" },
+    { name = "uvicorn", specifier = ">=0.55.0" },
+]
 dev = [
     { name = "bandit", extras = ["toml"], specifier = ">=1.8" },
     { name = "fastapi", specifier = ">=0.165.0" },

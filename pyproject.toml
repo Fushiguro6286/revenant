@@ -22,6 +22,9 @@ dev = [
   "uvicorn>=0.55.0",
 ]
 
+# Runtime deps of services/api (the hosted-demo image installs this group, not `dev`).
+api = ["fastapi>=0.165.0", "uvicorn>=0.55.0"]
+
 [tool.uv]
 package = false
 
@@ -33,8 +36,8 @@ necro = { workspace = true }
 ghostcorp = { workspace = true }
 
 [tool.pytest.ini_options]
-testpaths = ["packages/necro/tests", "devices/ghostcorp/tests", "tools/checks", "tools/exhume"]
-pythonpath = ["tools/checks", "tools/exhume"]
+testpaths = ["packages/necro/tests", "devices/ghostcorp/tests", "tools/checks", "tools/exhume", "services/api/tests"]
+pythonpath = ["tools/checks", "tools/exhume", "services/api"]
 addopts = "-q --strict-markers"
 markers = [
   "prop(id): links a test to a spec correctness property, e.g. @pytest.mark.prop('PROP-CAP-2')",
@@ -56,7 +59,7 @@ ignore = ["S101"]  # asserts are fine in tests and self-checks
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
-files = ["packages/necro/src"]
+files = ["packages/necro/src", "services/api/revenant_api"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv", "node_modules"]

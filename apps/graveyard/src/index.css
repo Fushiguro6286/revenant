@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+
+body {
+  @apply bg-night-950 text-bone-100 font-sans antialiased;
+  margin: 0;
+}
+
+/* Fog: two slow-drifting radial layers behind the content. */
+.fog { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.fog::before, .fog::after {
+  content: ""; position: absolute; inset: -20%;
+  background: radial-gradient(ellipse at 30% 60%, rgb(185 179 166 / 0.10), transparent 60%);
+  animation: fog-drift 60s linear infinite alternate;
+}
+.fog::after {
+  background: radial-gradient(ellipse at 70% 40%, rgb(232 163 61 / 0.06), transparent 55%);
+  animation-duration: 90s; animation-direction: alternate-reverse;
+}
+@keyframes fog-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fog::before, .fog::after { animation: none; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}

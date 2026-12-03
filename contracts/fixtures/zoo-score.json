@@ -1,0 +1,12 @@
+{
+  "seed": 7,
+  "template_accuracy": 1.0,
+  "field_class_accuracy": 0.9,
+  "time_to_resurrect_ms": 43100,
+  "templates_truth": 7,
+  "templates_inferred": 7,
+  "templates_matched": 7,
+  "fields_scored": 20,
+  "fields_correct": 18,
+  "replay_pass_rate": 1.0
+}
