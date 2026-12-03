@@ -7,7 +7,7 @@
   - _Requirements: EPI-1.1, EPI-1.2, EPI-1.3_
   - _Properties: PROP-EPI-4_
 
-- [ ] 2. Live backends (`anthropic`, `bedrock`) with explicit errors and no silent fallback
+- [x] 2. Live backends (`anthropic`, `bedrock`) with explicit errors and no silent fallback
   - _Requirements: EPI-1.1, EPI-1.4_
 
 - [x] 3. Prompt builder with redaction gate

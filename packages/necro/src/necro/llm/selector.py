@@ -6,14 +6,30 @@ import os
 from collections.abc import Mapping
 from pathlib import Path
 
+from necro.llm.live import AnthropicProvider, BedrockProvider, LlmBackendError
 from necro.llm.provider import LlmProvider, RecordingProvider, ReplayProvider
 
 DEFAULT_FIXTURES_DIR = "fixtures/llm"
 BACKENDS = ("bedrock", "anthropic", "replay")
 
 
-def _live_backend(name: str) -> LlmProvider:
-    raise NotImplementedError(f"LLM backend '{name}' is not implemented yet (spec task 2).")
+def _required(values: Mapping[str, str], backend: str, name: str) -> str:
+    value = values.get(name, "").strip()
+    if not value:
+        raise LlmBackendError(backend, f"{name} is not set (see .env.example).")
+    return value
+
+
+def _live_backend(name: str, values: Mapping[str, str]) -> LlmProvider:
+    if name == "anthropic":
+        return AnthropicProvider(
+            model=_required(values, name, "ANTHROPIC_MODEL"),
+            api_key=_required(values, name, "ANTHROPIC_API_KEY"),
+        )
+    return BedrockProvider(
+        model_id=_required(values, name, "BEDROCK_MODEL_ID"),
+        region=_required(values, name, "AWS_REGION"),
+    )
 
 
 def get_provider(env: Mapping[str, str] | None = None) -> LlmProvider:
@@ -35,5 +51,5 @@ def get_provider(env: Mapping[str, str] | None = None) -> LlmProvider:
         if record:
             raise ValueError("LLM_RECORD=1 needs a live LLM_BACKEND, not 'replay'.")
         return ReplayProvider(fixtures_dir)
-    live = _live_backend(backend)
+    live = _live_backend(backend, values)
     return RecordingProvider(live, fixtures_dir) if record else live

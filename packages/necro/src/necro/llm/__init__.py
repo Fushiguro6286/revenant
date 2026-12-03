@@ -1,5 +1,6 @@
 """LLM provider interface, replay and recording backends (EPI-1.1, EPI-1.2)."""
 
+from necro.llm.live import AnthropicProvider, BedrockProvider, LlmBackendError
 from necro.llm.provider import (
     FixtureMissError,
     LlmProvider,
@@ -11,6 +12,9 @@ from necro.llm.provider import (
 from necro.llm.selector import get_provider
 
 __all__ = [
+    "AnthropicProvider",
+    "BedrockProvider",
+    "LlmBackendError",
     "FixtureMissError",
     "LlmProvider",
     "LlmRequest",

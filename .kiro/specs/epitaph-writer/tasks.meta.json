@@ -94,6 +94,13 @@
         "chatSessionId": "sess_32afa787-a672-472d-96f8-e94afc1e0a8e",
         "timestamp": 1796218151324
       }
+    ],
+    "2. Live backends (`anthropic`, `bedrock`) with explicit errors and no silent fallback": [
+      {
+        "executionId": "b1aa71b5-f607-4948-a5de-0b3d2feb069e",
+        "chatSessionId": "sess_73d133c2-7b81-4af1-9fd3-ff45c6971f0b",
+        "timestamp": 1796283005617
+      }
     ]
   }
 }

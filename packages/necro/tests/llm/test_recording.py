@@ -33,7 +33,6 @@ def test_selector(tmp_path: Path) -> None:
     assert isinstance(
         get_provider({"LLM_BACKEND": "replay", "LLM_FIXTURES_DIR": str(tmp_path)}), ReplayProvider
     )
-    with pytest.raises(NotImplementedError):
-        get_provider({"LLM_BACKEND": "bedrock"})
+
     with pytest.raises(ValueError, match="Unknown"):
         get_provider({"LLM_BACKEND": "nope"})
