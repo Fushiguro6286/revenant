@@ -11,9 +11,9 @@ Configurable base_url (HTTP) and broker host/port (MQTT) satisfy ZOO-1.3.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
-import random
 import socket
 import struct
 import threading
@@ -25,13 +25,13 @@ from typing import Any
 
 from ghostcorp import determinism
 from ghostcorp.broker import (
-    _encode_remaining_length,
-    _write_utf8,
     _decode_remaining_length,
+    _encode_remaining_length,
     _read_utf8,
+    _write_utf8,
 )
 from ghostcorp.capture import CaptureRecorder
-from ghostcorp.cloud import _build_nested, _unwrap_nested, _generate_token
+from ghostcorp.cloud import _build_nested, _generate_token, _unwrap_nested
 from ghostcorp.spec import ProtocolSpec
 
 logger = logging.getLogger(__name__)
@@ -44,7 +44,6 @@ def _rand_field_value(spec_field: Any) -> Any:  # spec_field: FieldSpec
         return False
     elif ft == "int":
         lo = int(spec_field.min_value or 0)
-        hi = int(spec_field.max_value or 100)
         return lo
     elif ft == "float":
         lo = float(spec_field.min_value or 0.0)
@@ -54,6 +53,15 @@ def _rand_field_value(spec_field: Any) -> Any:  # spec_field: FieldSpec
             return spec_field.choices[0]
         return "default"
     return None
+
+
+RETRY_CAP_SECONDS = 300.0
+"""Upper bound (nominal seconds) on the device's retry interval once its cloud is gone."""
+
+
+def backoff_interval(base: float, attempt: int, cap: float = RETRY_CAP_SECONDS) -> float:
+    """Nominal wait before retry number *attempt* (0-based): exponential from *base*, capped."""
+    return min(cap, base * (2 ** min(attempt, 32)))
 
 
 class SpecterBulbDevice:
@@ -67,7 +75,12 @@ class SpecterBulbDevice:
         broker_port: int,
         recorder: CaptureRecorder | None = None,
         stop_event: threading.Event | None = None,
+        time_scale: float = 1.0,
     ) -> None:
+        # time_scale shrinks real waiting (tests); nominal intervals are what is recorded.
+        self._time_scale = time_scale
+        self.retry_intervals: list[float] = []
+        self._retry_thread: threading.Thread | None = None
         self._spec = spec
         self._base_url = base_url.rstrip("/")
         self._broker_host = broker_host
@@ -113,14 +126,14 @@ class SpecterBulbDevice:
         url = f"{self._base_url}{path}"
         payload = _build_nested(spec, {spec.id_field_name: self._device_id})
         body = json.dumps(payload).encode()
-        req = urllib.request.Request(
+        req = urllib.request.Request(  # noqa: S310 (http base_url)
             url,
             data=body,
             headers={"content-type": "application/json"},
             method="POST",
         )
         try:
-            with urllib.request.urlopen(req, timeout=5) as resp:
+            with urllib.request.urlopen(req, timeout=5) as resp:  # noqa: S310 (http base_url)
                 raw = resp.read()
                 response = json.loads(raw)
         except (urllib.error.URLError, OSError) as exc:
@@ -281,11 +294,7 @@ class SpecterBulbDevice:
         cmd = (pkt[0] >> 4) & 0x0F
         if cmd == 3:  # PUBLISH
             self._handle_publish(pkt)
-        elif cmd == 4:  # PUBACK
-            pass
-        elif cmd == 9:  # SUBACK
-            pass
-        elif cmd == 13:  # PINGRESP
+        elif cmd in (4, 9, 13):  # PUBACK, SUBACK, PINGRESP: nothing to do
             pass
 
     def _handle_publish(self, pkt: bytes) -> None:
@@ -367,19 +376,48 @@ class SpecterBulbDevice:
         while not self._stop_event.is_set():
             payload = _build_nested(spec, dict(self._state))
             body = json.dumps(payload).encode()
-            req = urllib.request.Request(
+            req = urllib.request.Request(  # noqa: S310 (http base_url)
                 url,
                 data=body,
                 headers={"content-type": "application/json"},
                 method="GET",
             )
             try:
-                with urllib.request.urlopen(req, timeout=5):
+                with urllib.request.urlopen(req, timeout=5):  # noqa: S310 (http base_url)
                     pass
                 self.heartbeat_sent.set()
             except (urllib.error.URLError, OSError):
                 pass
             self._stop_event.wait(timeout=spec.heartbeat_interval)
+
+    # ------------------------------------------------------------------
+    # Cloud watchdog and retry backoff (ZOO-1.2)
+    # ------------------------------------------------------------------
+
+    def _cloud_alive(self) -> bool:
+        """Probe the status endpoint; only connection errors and 5xx count as 'cloud gone'."""
+        path = self._spec.status_endpoint.path.replace("{device_id}", self._device_id)
+        req = urllib.request.Request(f"{self._base_url}{path}", method="GET")  # noqa: S310
+        try:
+            with urllib.request.urlopen(req, timeout=2):  # noqa: S310 (http base_url)
+                return True
+        except urllib.error.HTTPError as exc:
+            return exc.code < 500
+        except (urllib.error.URLError, OSError):
+            return False
+
+    def _watchdog_loop(self) -> None:
+        base = float(self._spec.heartbeat_interval)
+        attempt = 0
+        while not self._stop_event.is_set():
+            if self._cloud_alive():
+                attempt = 0
+                wait = base
+            else:
+                wait = backoff_interval(base, attempt)
+                attempt += 1
+                self.retry_intervals.append(wait)
+            self._stop_event.wait(timeout=wait * self._time_scale)
 
     # ------------------------------------------------------------------
     # run / stop
@@ -395,6 +433,11 @@ class SpecterBulbDevice:
 
         if not self.registered.is_set():
             return
+
+        self._retry_thread = threading.Thread(
+            target=self._watchdog_loop, daemon=True, name="specter-watchdog"
+        )
+        self._retry_thread.start()
 
         spec = self._spec
         if spec.transport == "http_mqtt":
@@ -421,7 +464,5 @@ class SpecterBulbDevice:
     def stop(self) -> None:
         self._stop_event.set()
         if self._sock:
-            try:
+            with contextlib.suppress(OSError):
                 self._sock.close()
-            except OSError:
-                pass

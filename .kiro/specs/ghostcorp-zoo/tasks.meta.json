@@ -31,6 +31,20 @@
         "chatSessionId": "sess_fe9642e5-db07-456f-bc0a-008641787ddd",
         "timestamp": 1796216377313
       }
+    ],
+    "5. Deny `devices/ghostcorp/**` in the archaeologist agent and MCP server (with revenant-power)": [
+      {
+        "executionId": "cd365c91-dedf-4fd6-a7c4-bafcd05ba2fe",
+        "chatSessionId": "sess_bf1198ad-47ab-454a-b909-1b379985364e",
+        "timestamp": 1796279461011
+      }
+    ],
+    "4. Kill switch and realistic retry backoff": [
+      {
+        "executionId": "7ce484fa-646f-406f-8357-a9d83a134ca1",
+        "chatSessionId": "sess_99d19990-845d-4722-80d4-634e85ebfd75",
+        "timestamp": 1796280791172
+      }
     ]
   }
 }

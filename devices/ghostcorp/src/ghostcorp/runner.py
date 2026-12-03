@@ -52,7 +52,6 @@ def _make_registry() -> jsonschema.Registry:  # type: ignore[no-any-unimported]
     """Build a jsonschema registry with $id-based cross-references."""
     try:
         from referencing import Registry, Resource
-        from referencing.jsonschema import DRAFT202012
 
         resources = [
             Resource.from_contents(_HEADER_SCHEMA),
@@ -127,8 +126,6 @@ def run_scenario(seed: int, timeout: float = 8.0) -> ScenarioResult:
     # Start broker (only needed for http_mqtt transport)
     broker = SimpleBroker(host="127.0.0.1")
     broker.start()
-
-    base_url = f"http://127.0.0.1:{0}"  # placeholder, replaced after cloud binds
 
     kill_switch = threading.Event()
 
@@ -208,4 +205,56 @@ def run_scenario(seed: int, timeout: float = 8.0) -> ScenarioResult:
         if err:
             result.schema_errors.append(f"{err!r} in line: {line[:200]}")
 
+    return result
+
+
+@dataclass
+class KillResult:
+    registered: bool = False
+    retry_intervals: list[float] = field(default_factory=list)
+
+
+def run_kill_scenario(
+    seed: int, min_retries: int = 6, time_scale: float = 0.001, timeout: float = 20.0
+) -> KillResult:
+    """Register a device, throw the kill switch, and collect its retry intervals.
+
+    *time_scale* shrinks real waiting; the recorded intervals are nominal seconds.
+    """
+    spec: ProtocolSpec = generate(seed)
+    stop_event = threading.Event()
+    kill_switch = threading.Event()
+    broker = SimpleBroker(host="127.0.0.1")
+    broker.start()
+    cloud = GhostCorpCloud(
+        spec=spec, broker=broker, http_host="127.0.0.1", http_port=0, kill_switch=kill_switch
+    )
+    cloud.start()
+    device = SpecterBulbDevice(
+        spec=spec,
+        base_url=f"http://127.0.0.1:{cloud.port}",
+        broker_host="127.0.0.1",
+        broker_port=broker.port,
+        stop_event=stop_event,
+        time_scale=time_scale,
+    )
+    thread = threading.Thread(target=device.run, daemon=True, name="specter-run")
+    thread.start()
+    result = KillResult()
+    try:
+        result.registered = device.registered.wait(timeout=8.0)
+        if not result.registered:
+            return result
+        time.sleep(0.1)  # let the watchdog see a live cloud first
+        kill_switch.set()
+        deadline = time.monotonic() + timeout
+        while len(device.retry_intervals) < min_retries and time.monotonic() < deadline:
+            time.sleep(0.01)
+        result.retry_intervals = list(device.retry_intervals)
+    finally:
+        stop_event.set()
+        device.stop()
+        cloud.stop()
+        broker.stop()
+        thread.join(timeout=2)
     return result

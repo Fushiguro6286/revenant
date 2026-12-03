@@ -16,11 +16,11 @@
   - _Requirements: ZOO-1.1, ZOO-1.3_
   - _Properties: PROP-ZOO-2_
 
-- [ ] 4. Kill switch and realistic retry backoff
+- [x] 4. Kill switch and realistic retry backoff
   - _Requirements: ZOO-1.2_
   - _Properties: PROP-ZOO-4_
 
-- [ ] 5. Deny `devices/ghostcorp/**` in the archaeologist agent and MCP server (with revenant-power)
+- [x] 5. Deny `devices/ghostcorp/**` in the archaeologist agent and MCP server (with revenant-power)
   - _Requirements: ZOO-3.2_
 
 - [x] 6. Blind benchmark scorer and `make benchmark N=20` writing `docs/benchmark.json`

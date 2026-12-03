@@ -11,6 +11,7 @@ The kill_switch is a threading.Event; when set, all cloud responses stop.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import re
@@ -155,7 +156,6 @@ class GhostCorpCloud:
         state = self._state
         kill_switch = self._kill_switch
         recorder = self._recorder
-        mqtt_peer = self._mqtt_peer
         cloud_self = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -535,10 +535,8 @@ class _MqttCloudClient:
         pkt = _build_publish(ack_topic, payload_bytes, qos=0)
         with self._lock:
             if self._sock:
-                try:
+                with contextlib.suppress(OSError):
                     self._sock.sendall(pkt)
-                except OSError:
-                    pass
 
     def disconnect(self) -> None:
         self._running = False

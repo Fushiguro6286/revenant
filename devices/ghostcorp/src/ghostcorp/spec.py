@@ -6,7 +6,6 @@ always produces the same ProtocolSpec and writes the same sealed/<seed>.json.
 
 from __future__ import annotations
 
-import json
 import random
 from pathlib import Path
 from typing import Literal
@@ -184,7 +183,7 @@ def generate(seed: int) -> ProtocolSpec:
     touched (ZOO-2.2).  This is a pure function: it does NOT write any files.
     Call ``write_sealed(spec, sealed_dir)`` separately if you need to persist the spec.
     """
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311 (seeded for determinism, not security)
 
     def pick(seq: list) -> object:
         return seq[rng.randrange(len(seq))]
@@ -357,13 +356,12 @@ def _make_field(
     elif field_type == "float":
         min_value = round(rng.uniform(0.0, 10.0), 2)
         max_value = round(min_value + rng.uniform(1.0, 90.0), 2)
-    elif field_type == "str":
+    elif field_type == "str" and rng.random() < 0.5:
         # 50 % chance of an enum
-        if rng.random() < 0.5:
-            pool = ["on", "off", "low", "medium", "high", "auto", "manual", "idle"]
-            k = rng.randint(2, min(5, len(pool)))
-            rng.shuffle(pool)
-            choices = pool[:k]
+        pool = ["on", "off", "low", "medium", "high", "auto", "manual", "idle"]
+        k = rng.randint(2, min(5, len(pool)))
+        rng.shuffle(pool)
+        choices = pool[:k]
 
     return FieldSpec(
         name=name,

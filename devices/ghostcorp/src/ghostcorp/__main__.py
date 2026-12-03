@@ -11,6 +11,7 @@ import signal
 import sys
 import threading
 import time
+from pathlib import Path
 
 from ghostcorp.broker import SimpleBroker
 from ghostcorp.capture import CaptureRecorder
@@ -44,8 +45,8 @@ def main(argv: list[str] | None = None) -> int:
     spec = generate(args.seed)
     # Write sealed ground truth from the CLI only (generate() is now pure)
     _here = Path(__file__).resolve()
-    # Walk up to find the workspace root (devices/ghostcorp/src/ghostcorp/__main__.py)
-    sealed_dir = _here.parents[3] / "sealed"
+    # devices/ghostcorp/src/ghostcorp/__main__.py: parents[2] is devices/ghostcorp
+    sealed_dir = _here.parents[2] / "sealed"
     write_sealed(spec, sealed_dir)
     print(
         f"[ghostcorp] seed={args.seed} transport={spec.transport} "

@@ -11,13 +11,14 @@ QoS 0 and QoS 1, plus PINGREQ / PINGRESP and DISCONNECT.
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import selectors
 import socket
 import struct
 import threading
 from collections import defaultdict
-from typing import Callable
+from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
 
@@ -149,11 +150,8 @@ class SimpleBroker:
             self._listeners.append(cb)
 
     def remove_listener(self, cb: Callable[[str, bytes], None]) -> None:
-        with self._lock:
-            try:
-                self._listeners.remove(cb)
-            except ValueError:
-                pass
+        with self._lock, contextlib.suppress(ValueError):
+            self._listeners.remove(cb)
 
     def publish(self, topic: str, payload: bytes, qos: int = 0) -> None:
         """Publish a message from internal code (not from a client socket)."""
@@ -173,10 +171,8 @@ class SimpleBroker:
 
         pkt = _build_publish(topic, payload, qos=0)
         for s in recipients:
-            try:
+            with contextlib.suppress(OSError):
                 s.sendall(pkt)
-            except OSError:
-                pass
 
         for cb in listeners:
             try:
@@ -199,19 +195,13 @@ class SimpleBroker:
     def stop(self) -> None:
         self._running = False
         if self._server_sock:
-            try:
+            with contextlib.suppress(OSError):
                 self._server_sock.close()
-            except OSError:
-                pass
         for s in list(self._clients):
-            try:
+            with contextlib.suppress(OSError):
                 s.close()
-            except OSError:
-                pass
-        try:
+        with contextlib.suppress(Exception):
             self._sel.close()
-        except Exception:
-            pass
         if self._thread:
             self._thread.join(timeout=2)
 
@@ -268,8 +258,7 @@ class SimpleBroker:
         _, pos = _read_utf8(pkt, pos)
         # protocol level
         pos += 1
-        # connect flags
-        flags = pkt[pos]
+        # connect flags (not used)
         pos += 1
         # keepalive
         pos += 2
@@ -315,22 +304,16 @@ class SimpleBroker:
         state.sock.sendall(suback)
 
     def _drop_client(self, sock: socket.socket) -> None:
-        try:
+        with contextlib.suppress(Exception):
             self._sel.unregister(sock)
-        except Exception:
-            pass
         with self._lock:
             state = self._clients.pop(sock, None)
             if state:
-                for topic, socks in self._subscriptions.items():
-                    try:
+                for _topic, socks in self._subscriptions.items():
+                    with contextlib.suppress(ValueError):
                         socks.remove(sock)
-                    except ValueError:
-                        pass
-        try:
+        with contextlib.suppress(OSError):
             sock.close()
-        except OSError:
-            pass
 
 
 def _topic_matches(pattern: str, topic: str) -> bool:
@@ -341,7 +324,7 @@ def _topic_matches(pattern: str, topic: str) -> bool:
         return t_parts[: len(p_parts) - 1] == p_parts[: len(p_parts) - 1]
     if len(p_parts) != len(t_parts):
         return False
-    return all(pp in (tp, "+") for pp, tp in zip(p_parts, t_parts))
+    return all(pp in (tp, "+") for pp, tp in zip(p_parts, t_parts, strict=False))
 
 
 def _build_publish(topic: str, payload: bytes, qos: int = 0) -> bytes:
