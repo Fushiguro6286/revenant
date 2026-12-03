@@ -94,5 +94,14 @@
   "split": { "train_events": 14, "heldout_events": 2, "heldout_from": "2026-11-24T10:01:01.000Z" },
   "unknowns": [
     { "message_type": "mt-register-req", "path": "body.fw", "reason": "seen with a single value; meaning unclear" }
+  ],
+  "relays": [
+    { "id": "relay-mt-command-req-mt-cmd", "http_type": "mt-command-req", "mqtt_type": "mt-cmd",
+      "param_map": { "serial": "serial" },
+      "fields": [
+        { "kind": "volatile", "path": "payload.nonce", "format": "hex", "provenance": { "event_ids": ["e000007", "e000008"], "confidence": 0.5 } },
+        { "kind": "echo", "path": "payload.set.power", "source": "request.body.power", "provenance": { "event_ids": ["e000007", "e000008"], "confidence": 0.6 } }
+      ],
+      "provenance": { "event_ids": ["e000007", "e000008"], "confidence": 0.33 } }
   ]
 }

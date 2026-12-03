@@ -128,6 +128,7 @@ endpoints: Endpoint[]
 grave_version: 1
 message_types: MessageType[]
 mode: ("pre-mortem" | "post-mortem")
+relays?: Relay[]
 response_rules: ResponseRule[]
 semantics?: (Semantics | null)
 split: Split
@@ -169,11 +170,19 @@ key_set: string[]
 provenance: Provenance
 sample_count: number
 }
+/**
+ * An HTTP request the cloud forwarded to the device as a cloud->device MQTT message.
+ */
 
-export interface ResponseRule {
+export interface Relay {
 fields: (ConstantRule | EchoRule | StateRule | VolatileRule | DerivedRule | UnknownRule)[]
-request_type: string
-response_type: string
+http_type: string
+id: string
+mqtt_type: string
+param_map: {
+[k: string]: string
+}
+provenance: Provenance
 }
 
 export interface ConstantRule {
@@ -215,6 +224,12 @@ export interface UnknownRule {
 kind: "unknown"
 path: string
 provenance: Provenance
+}
+
+export interface ResponseRule {
+fields: (ConstantRule | EchoRule | StateRule | VolatileRule | DerivedRule | UnknownRule)[]
+request_type: string
+response_type: string
 }
 
 export interface Semantics {

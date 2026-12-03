@@ -93,6 +93,17 @@ class ResponseRule(Strict):
     fields: list[FieldRule]
 
 
+class Relay(Strict):
+    """An HTTP request the cloud forwarded to the device as a cloud->device MQTT message."""
+
+    id: str
+    http_type: str  # MessageType id of the HTTP request
+    mqtt_type: str  # MessageType id of the cloud->device MQTT message
+    param_map: dict[str, str]  # path parameter -> topic parameter
+    fields: list[FieldRule]  # one rule per MQTT payload field, paths like "payload.power"
+    provenance: Provenance
+
+
 class FieldRef(Strict):
     message_type: str
     path: str
@@ -146,6 +157,7 @@ class GraveModel(Strict):
     semantics: Semantics | None = None
     split: Split
     unknowns: list[Unknown] = Field(default_factory=list)
+    relays: list[Relay] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _references_resolve(self) -> "GraveModel":
@@ -165,6 +177,7 @@ class GraveModel(Strict):
             if ref.message_type not in types
         ]
         bad += [u.message_type for u in self.unknowns if u.message_type not in types]
+        bad += [t for r in self.relays for t in (r.http_type, r.mqtt_type) if t not in types]
         if bad:
             raise ValueError(f"unresolved references: {sorted(set(bad))}")
         return self

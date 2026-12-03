@@ -268,6 +268,81 @@
       "title": "Provenance",
       "type": "object"
     },
+    "Relay": {
+      "additionalProperties": false,
+      "description": "An HTTP request the cloud forwarded to the device as a cloud->device MQTT message.",
+      "properties": {
+        "fields": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "constant": "#/$defs/ConstantRule",
+                "derived": "#/$defs/DerivedRule",
+                "echo": "#/$defs/EchoRule",
+                "state": "#/$defs/StateRule",
+                "unknown": "#/$defs/UnknownRule",
+                "volatile": "#/$defs/VolatileRule"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ConstantRule"
+              },
+              {
+                "$ref": "#/$defs/EchoRule"
+              },
+              {
+                "$ref": "#/$defs/StateRule"
+              },
+              {
+                "$ref": "#/$defs/VolatileRule"
+              },
+              {
+                "$ref": "#/$defs/DerivedRule"
+              },
+              {
+                "$ref": "#/$defs/UnknownRule"
+              }
+            ]
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "http_type": {
+          "title": "Http Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "mqtt_type": {
+          "title": "Mqtt Type",
+          "type": "string"
+        },
+        "param_map": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Param Map",
+          "type": "object"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "id",
+        "http_type",
+        "mqtt_type",
+        "param_map",
+        "fields",
+        "provenance"
+      ],
+      "title": "Relay",
+      "type": "object"
+    },
     "ResponseRule": {
       "additionalProperties": false,
       "properties": {
@@ -656,6 +731,13 @@
       ],
       "title": "Mode",
       "type": "string"
+    },
+    "relays": {
+      "items": {
+        "$ref": "#/$defs/Relay"
+      },
+      "title": "Relays",
+      "type": "array"
     },
     "response_rules": {
       "items": {

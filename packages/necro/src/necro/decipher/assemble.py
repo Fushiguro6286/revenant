@@ -29,6 +29,7 @@ from necro.contracts.grave import (
     Unknown,
 )
 from necro.decipher.classify import classify
+from necro.decipher.relays import relays
 from necro.decipher.schema import Cluster, cluster, schema
 from necro.decipher.split import HttpPair, Train, pair_http, split
 from necro.decipher.state import infer_state, infer_timing
@@ -168,10 +169,12 @@ def run(capture: tuple[CaptureHeader, Sequence[CaptureEvent]]) -> GraveModel:
     header, events = capture
     train, heldout = split(events)
 
-    endpoints, message_types, type_of = _build_structure(train, cluster(train))
+    clusters = cluster(train)
+    endpoints, message_types, type_of = _build_structure(train, clusters)
     inferred = infer_state(train, type_of)
     series = cast(dict[str, list[object]], inferred.series)
     rules, unknowns = _build_rules(train, type_of, series)
+    found_relays = relays(train, clusters, type_of, series)
 
     heldout_from: datetime
     if heldout.events:
@@ -195,6 +198,7 @@ def run(capture: tuple[CaptureHeader, Sequence[CaptureEvent]]) -> GraveModel:
             train_events=len(train), heldout_events=len(heldout), heldout_from=heldout_from
         ),
         unknowns=unknowns,
+        relays=found_relays,
     )
 
 

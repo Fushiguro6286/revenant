@@ -3,6 +3,7 @@
 from necro.decipher.assemble import run, to_json, write_grave
 from necro.decipher.classify import classify
 from necro.decipher.compare import GraveDiff, SectionDiff, diff
+from necro.decipher.relays import relays
 from necro.decipher.schema import Cluster, cluster, schema
 from necro.decipher.split import (
     HeldOut,
@@ -29,6 +30,7 @@ __all__ = [
     "infer_state",
     "infer_timing",
     "pair_http",
+    "relays",
     "run",
     "schema",
     "split",

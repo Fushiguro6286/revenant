@@ -40,16 +40,16 @@
 - [ ] 8. Run Experiment 1 (deterministic vs LLM-only vs hybrid on 20 seeds) and record it in `docs/EXPERIMENTS.md`
   - _Requirements: DEC-6.1_
 
-- [ ] 9. Placeholder segments always become parameters
-  - [ ] 9.1 Write PROP-DEC-8 as a failing test
-  - [ ] 9.2 Implement in templating
+- [x] 9. Placeholder segments always become parameters
+  - [x] 9.1 Write PROP-DEC-8 as a failing test
+  - [x] 9.2 Implement in templating
   - _Requirements: DEC-2.3, DEC-2.2_
   - _Properties: PROP-DEC-8_
 
-- [ ] 10. Relay contract and inference
-  - [ ] 10.1 Add `Relay` and `GraveModel.relays` to the contract, run `make contracts`, update `contracts/fixtures/grave.json`
-  - [ ] 10.2 Write PROP-DEC-9 as a failing test
-  - [ ] 10.3 Implement `relays()` and wire it into `run()` with deterministic ordering
+- [x] 10. Relay contract and inference
+  - [x] 10.1 Add `Relay` and `GraveModel.relays` to the contract, run `make contracts`, update `contracts/fixtures/grave.json`
+  - [x] 10.2 Write PROP-DEC-9 as a failing test
+  - [x] 10.3 Implement `relays()` and wire it into `run()` with deterministic ordering
   - _Requirements: DEC-7.1, DEC-7.2, DEC-7.3, DEC-6.1_
   - _Properties: PROP-DEC-9_
 
