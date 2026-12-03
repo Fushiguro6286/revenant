@@ -6,9 +6,7 @@ import { isPassingProof } from "../proofView";
 import { composeSnippet, haEntityPreview, installSteps, isSeanceRecipe, recipePath, shareUrl } from "../recipeView";
 import { SEANCE_BADGE } from "../tombState";
 import { BackendLabel } from "./Ritual";
-
-const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-candle-400";
-const BUTTON = `rounded border border-candle-500 px-4 py-2 text-candle-400 hover:bg-night-700 ${FOCUS}`;
+import { BUTTON, ErrorState, FOCUS, LoadingState } from "../components/States";
 
 export interface RecipeData {
   tomb: Tomb;
@@ -156,6 +154,7 @@ type Load = { kind: "loading" } | { kind: "error"; message: string } | { kind: "
 export function Recipe() {
   const { id = "" } = useParams();
   const [load, setLoad] = useState<Load>({ kind: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -173,7 +172,7 @@ export function Recipe() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, attempt]);
 
   return (
     <main className="relative z-10 mx-auto max-w-4xl p-8">
@@ -184,15 +183,14 @@ export function Recipe() {
           Proof of Life
         </Link>
       </p>
-      {load.kind === "loading" && (
-        <p role="status" data-testid="recipe-loading" className="text-bone-300">
-          Unrolling the recipe…
-        </p>
-      )}
+      {load.kind === "loading" && <LoadingState testId="recipe-loading">Unrolling the recipe…</LoadingState>}
       {load.kind === "error" && (
-        <p role="alert" data-testid="recipe-error" className="text-blood-400">
-          {load.message}. This tomb may not have a recipe yet.
-        </p>
+        <ErrorState
+          testId="recipe-error"
+          message={load.message}
+          hint="This tomb may not have a recipe yet."
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       )}
       {load.kind === "ready" && <RecipeView data={load.data} origin={window.location.origin} />}
     </main>

@@ -13,6 +13,7 @@ import {
   type Stage,
   type StageStatus,
 } from "../ritualState";
+import { ErrorState, FOCUS, LoadingState } from "../components/States";
 
 export const RECONNECT_TEXT = "lost contact with the spirits, reconnecting";
 
@@ -105,7 +106,7 @@ export function EventStream({ log }: { log: LogLine[] }) {
     <ul
       tabIndex={0}
       aria-label="Live event stream"
-      className="m-0 max-h-96 list-none overflow-y-auto rounded border border-night-600 p-3 font-mono text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-candle-400"
+      className={`m-0 max-h-96 list-none overflow-y-auto rounded border border-night-600 p-3 font-mono text-sm ${FOCUS}`}
     >
       {log.map((l) => (
         <li
@@ -158,6 +159,7 @@ export function RitualView({
   connection: "open" | "reconnecting";
   elapsedMs: number;
 }) {
+  const waiting = state.log.length === 0 && state.soul === null && STAGES.every((s) => state.stages[s] === "pending");
   const showMeter = state.stages.exhume !== "pending" || state.soul !== null;
   return (
     <div className="space-y-6">
@@ -192,6 +194,9 @@ export function RitualView({
           {state.error ?? "The ritual failed."}
         </p>
       )}
+      {waiting && (
+        <LoadingState testId="ritual-waiting">Waiting for the first whisper from the spirits…</LoadingState>
+      )}
       <EventStream log={state.log} />
     </div>
   );
@@ -219,9 +224,7 @@ export function Ritual() {
       <h1 className="mb-1 font-display text-3xl text-candle-400">The Ritual</h1>
       <p className="mb-6 font-mono text-sm text-bone-500">{id}</p>
       {loadFailed ? (
-        <p role="alert" className="text-blood-400">
-          {loadFailed}
-        </p>
+        <ErrorState testId="ritual-load-error" message={loadFailed} />
       ) : (
         <RitualView state={state} connection={connection} elapsedMs={elapsed} />
       )}

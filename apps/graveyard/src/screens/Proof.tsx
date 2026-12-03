@@ -13,9 +13,7 @@ import {
   type CellStatus,
 } from "../proofView";
 import { BackendLabel } from "./Ritual";
-
-const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-candle-400";
-const BUTTON = `rounded border border-candle-500 px-4 py-2 text-candle-400 hover:bg-night-700 disabled:opacity-50 ${FOCUS}`;
+import { BUTTON, EmptyState, ErrorState, FOCUS, LoadingState } from "../components/States";
 
 const CELL_LABEL: Record<CellStatus, string> = {
   passed: "passed",
@@ -250,6 +248,7 @@ export function Proof() {
   const [load, setLoad] = useState<Load>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -262,7 +261,7 @@ export function Proof() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, attempt]);
 
   const run = useCallback(
     async (action: (tombId: string) => Promise<ProofData>) => {
@@ -288,26 +287,26 @@ export function Proof() {
           Epitaph
         </Link>
       </p>
-      {load.kind === "loading" && (
-        <p role="status" data-testid="proof-loading" className="text-bone-300">
-          Summoning proof…
-        </p>
-      )}
+      {load.kind === "loading" && <LoadingState testId="proof-loading">Summoning proof…</LoadingState>}
       {load.kind === "error" && (
-        <p role="alert" data-testid="proof-error" className="text-blood-400">
-          {load.message}. This tomb may not be proven yet.
-        </p>
+        <ErrorState
+          testId="proof-error"
+          message={load.message}
+          hint="This tomb may not be proven yet."
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       )}
       {actionError && (
-        <p role="alert" className="mb-4 text-blood-400">
+        <p role="alert" data-testid="proof-action-error" className="mb-4 text-blood-400">
           {actionError}
         </p>
       )}
+      {busy && <LoadingState testId="proof-busy">Re-running the proof…</LoadingState>}
       {load.kind === "ready" &&
         (load.proof.properties.length === 0 ? (
-          <p data-testid="proof-empty" className="text-bone-500">
-            No properties have run yet.
-          </p>
+          <EmptyState testId="proof-empty" title="No properties have run yet">
+            Proof of Life appears after the Prove stage.
+          </EmptyState>
         ) : (
           <ProofView
             proof={load.proof}

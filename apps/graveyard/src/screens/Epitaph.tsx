@@ -5,8 +5,7 @@ import { fetchGrave, fetchProof } from "../api";
 import type { GraveModel, Proof } from "../contracts";
 import { buildEpitaph, propertyAnchor, splitEars, type EpitaphRequirement } from "../epitaphView";
 import { BackendLabel } from "./Ritual";
-
-const FOCUS = "focus:outline-none focus-visible:ring-2 focus-visible:ring-candle-400";
+import { EmptyState, ErrorState, FOCUS, LoadingState } from "../components/States";
 
 /** Spectral green only for proven requirements in a replay-proven proof (UI-3.5). */
 function statusClass(status: EpitaphRequirement["status"], green: boolean): string {
@@ -111,9 +110,9 @@ export function EpitaphView({ proof, grave, tombId }: { proof: Proof; grave: Gra
         )}
       </div>
       {reqs.length === 0 ? (
-        <p data-testid="epitaph-empty" className="text-bone-500">
-          No requirements written yet. The Epitaph appears after the Decipher stage.
-        </p>
+        <EmptyState testId="epitaph-empty" title="No requirements written yet">
+          The Epitaph appears after the Decipher stage.
+        </EmptyState>
       ) : (
         <ol className="m-0 space-y-4 p-0" aria-label="Requirements">
           {reqs.map((r) => (
@@ -133,6 +132,7 @@ type Load =
 export function Epitaph() {
   const { id = "" } = useParams();
   const [load, setLoad] = useState<Load>({ kind: "loading" });
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -145,7 +145,7 @@ export function Epitaph() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, attempt]);
 
   return (
     <main className="relative z-10 mx-auto max-w-4xl p-8">
@@ -156,15 +156,14 @@ export function Epitaph() {
           Proof of Life
         </Link>
       </p>
-      {load.kind === "loading" && (
-        <p role="status" data-testid="epitaph-loading" className="text-bone-300">
-          Reading the headstone…
-        </p>
-      )}
+      {load.kind === "loading" && <LoadingState testId="epitaph-loading">Reading the headstone…</LoadingState>}
       {load.kind === "error" && (
-        <p role="alert" data-testid="epitaph-error" className="text-blood-400">
-          {load.message}. This tomb may not have an Epitaph yet.
-        </p>
+        <ErrorState
+          testId="epitaph-error"
+          message={load.message}
+          hint="This tomb may not have an Epitaph yet."
+          onRetry={() => setAttempt((n) => n + 1)}
+        />
       )}
       {load.kind === "ready" && <EpitaphView proof={load.proof} grave={load.grave} tombId={id} />}
     </main>

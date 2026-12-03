@@ -22,7 +22,26 @@ body {
 }
 @keyframes fog-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
 
-@media (prefers-reduced-motion: reduce) {
-  .fog::before, .fog::after { animation: none; }
-  *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+
+/* Keyboard users: a visible focus ring everywhere, even where a component forgets one (UI-3.2). */
+:focus-visible { outline: 2px solid #f6bd5a; outline-offset: 2px; }
+
+.skip-link {
+  position: absolute; left: 1rem; top: -4rem; z-index: 50;
+  padding: 0.5rem 1rem; border-radius: 0.25rem;
+  background: #f6bd5a; color: #07080b; font-weight: 600;
 }
+.skip-link:focus { top: 1rem; }
+
+/* UI-3.3: no fog, drift or decorative animation. */
+@media (prefers-reduced-motion: reduce) {
+  .fog { display: none; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+#main:focus { outline: none; }

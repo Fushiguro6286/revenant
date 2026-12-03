@@ -18,7 +18,7 @@
 - [x] 6. Recipe and Ghost Zoo screens
   - _Requirements: UI-2.6, UI-2.7_
 
-- [ ] 7. Empty, loading, error states; keyboard navigation; reduced motion; contrast pass
+- [x] 7. Empty, loading, error states; keyboard navigation; reduced motion; contrast pass
   - _Requirements: UI-3.1, UI-3.2, UI-3.3_
 
 - [x] 8. Ritual API with SSE resumption and health endpoint
