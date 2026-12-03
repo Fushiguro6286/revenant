@@ -1,0 +1,47 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1. Coverage scorer": [
+      {
+        "executionId": "a0413d0b-5904-4367-83a5-3989dc94b326",
+        "chatSessionId": "sess_ad9403f9-a596-4843-b33e-cc8abb732e71",
+        "timestamp": 1796285440369
+      }
+    ],
+    "1.1 Write PROP-COV-1 and PROP-COV-2 as failing tests": [
+      {
+        "executionId": "a0413d0b-5904-4367-83a5-3989dc94b326",
+        "chatSessionId": "sess_ad9403f9-a596-4843-b33e-cc8abb732e71",
+        "timestamp": 1796285443399
+      }
+    ],
+    "1.2 Implement `score()` on top of incremental templating and clustering": [
+      {
+        "executionId": "a0413d0b-5904-4367-83a5-3989dc94b326",
+        "chatSessionId": "sess_ad9403f9-a596-4843-b33e-cc8abb732e71",
+        "timestamp": 1796285526289
+      }
+    ],
+    "2. Gap finders and suggestion ranker": [
+      {
+        "executionId": "60b3dbba-f1fb-4fbd-88cc-ba3a97ae97e2",
+        "chatSessionId": "sess_5d05673d-396b-4ffd-a268-15c8e5ab46d8",
+        "timestamp": 1796285655912
+      }
+    ],
+    "3. Live recompute during capture (throttled to once per second) emitting `coverage.update`": [
+      {
+        "executionId": "01464368-4f1c-4473-a944-da0fa43aae65",
+        "chatSessionId": "sess_9b3ae9d0-a639-449d-84f0-b428ad6590bb",
+        "timestamp": 1796286907833
+      }
+    ],
+    "4. MCP tool `coverage_gaps` (implemented in `mcp/revenant-mcp`, see revenant-power)": [
+      {
+        "executionId": "593ce23d-14d0-4fe4-b0ba-b194c4bf09ea",
+        "chatSessionId": "sess_90c2687e-84a8-48de-bc5d-34fdb1b2bcd0",
+        "timestamp": 1796288468503
+      }
+    ]
+  }
+}
