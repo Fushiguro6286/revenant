@@ -17,6 +17,7 @@ import jinja2
 from necro.codegen.render import make_env
 from necro.contracts.capture import HttpEvent, JsonBody
 from necro.contracts.grave import Endpoint, GraveModel, MessageType
+from necro.seance.label import is_reconstructed
 
 _STATIC = ("conftest.py", "support.py")
 
@@ -202,6 +203,11 @@ def render(
         outputs["test_stateful.py"] = env.get_template("test_stateful.py.j2").render(
             commands=data["commands"],
             requirements=sorted({c["requirement"] for c in data["commands"] if c["requirement"]}),
+        )
+    command_reqs = sorted({c["requirement"] for c in data["commands"] if c["requirement"]})
+    if is_reconstructed(grave) and data["commands"] and command_reqs:  # SEA-3.1
+        outputs["test_progress.py"] = env.get_template("test_progress.py.j2").render(
+            requirements=command_reqs
         )
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []

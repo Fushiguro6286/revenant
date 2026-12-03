@@ -85,6 +85,78 @@
         "executionId": "eac40fac-e0cc-42de-a01c-1e13fdcd25f7",
         "chatSessionId": "sess_ade8eab2-8b30-4738-b95d-7d5eea2f7800",
         "timestamp": 1796227644251
+      },
+      {
+        "executionId": "eac84a5f-e83c-4993-bf96-d88a0cd0aa85",
+        "chatSessionId": "sess_2dc71a02-a6e4-4136-9af4-e6b16ed7cf9d",
+        "timestamp": 1796233459922
+      },
+      {
+        "executionId": "eac84a5f-e83c-4993-bf96-d88a0cd0aa85",
+        "chatSessionId": "sess_2dc71a02-a6e4-4136-9af4-e6b16ed7cf9d",
+        "timestamp": 1796233645379
+      },
+      {
+        "executionId": "f134ce7f-54be-441d-a0ae-43ca87ecc1da",
+        "chatSessionId": "sess_0bae631a-48ca-4000-8dfc-83dc94badf69",
+        "timestamp": 1796233950587
+      }
+    ],
+    "5.1 Write PROP-POL-3 as a failing test": [
+      {
+        "executionId": "364d8e6c-e3e6-4cd5-9972-ef118e0b6e13",
+        "chatSessionId": "sess_e2b6d5f9-dff5-4e3d-9c5c-2b1c642712cf",
+        "timestamp": 1796229509531
+      },
+      {
+        "executionId": "364d8e6c-e3e6-4cd5-9972-ef118e0b6e13",
+        "chatSessionId": "sess_e2b6d5f9-dff5-4e3d-9c5c-2b1c642712cf",
+        "timestamp": 1796229577052
+      }
+    ],
+    "5.2 Collect results by requirement id; compute held-out coverage": [
+      {
+        "executionId": "364d8e6c-e3e6-4cd5-9972-ef118e0b6e13",
+        "chatSessionId": "sess_e2b6d5f9-dff5-4e3d-9c5c-2b1c642712cf",
+        "timestamp": 1796229577797
+      }
+    ],
+    "6.1 Write PROP-POL-2 as a failing test": [
+      {
+        "executionId": "31051054-31c2-447d-81af-58025c1e087f",
+        "chatSessionId": "sess_fb582de6-61d3-4093-83af-1b2240f398bd",
+        "timestamp": 1796231596407
+      },
+      {
+        "executionId": "31051054-31c2-447d-81af-58025c1e087f",
+        "chatSessionId": "sess_fb582de6-61d3-4093-83af-1b2240f398bd",
+        "timestamp": 1796231690490
+      }
+    ],
+    "6.2 `make break` (default drop seq echo), `make mutate` (score + survivors), regenerate": [
+      {
+        "executionId": "31051054-31c2-447d-81af-58025c1e087f",
+        "chatSessionId": "sess_fb582de6-61d3-4093-83af-1b2240f398bd",
+        "timestamp": 1796231691219
+      },
+      {
+        "executionId": "31051054-31c2-447d-81af-58025c1e087f",
+        "chatSessionId": "sess_fb582de6-61d3-4093-83af-1b2240f398bd",
+        "timestamp": 1796233261728
+      }
+    ],
+    "6. Break-it, mutation catalogue and regenerate": [
+      {
+        "executionId": "31051054-31c2-447d-81af-58025c1e087f",
+        "chatSessionId": "sess_fb582de6-61d3-4093-83af-1b2240f398bd",
+        "timestamp": 1796233261960
+      }
+    ],
+    "7. Demo reproducibility check": [
+      {
+        "executionId": "e3a20563-d747-4172-adba-dc529ddc2a5c",
+        "chatSessionId": "sess_ea8e0a95-57c3-4bb9-9d7d-b0ae967b5519",
+        "timestamp": 1796233301883
       }
     ]
   }

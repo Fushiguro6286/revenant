@@ -18,19 +18,19 @@
 - [x] 4. Device-loop integration test with the GhostCorp device program
   - _Requirements: POL-3.1_
 
-- [ ] 5. pytest plugin writing `proof.json` with coverage
-  - [ ] 5.1 Write PROP-POL-3 as a failing test
-  - [ ] 5.2 Collect results by requirement id; compute held-out coverage
+- [x] 5. pytest plugin writing `proof.json` with coverage
+  - [x] 5.1 Write PROP-POL-3 as a failing test
+  - [x] 5.2 Collect results by requirement id; compute held-out coverage
   - _Requirements: POL-4.1, POL-4.2_
   - _Properties: PROP-POL-3_
 
-- [ ] 6. Break-it, mutation catalogue and regenerate
-  - [ ] 6.1 Write PROP-POL-2 as a failing test
-  - [ ] 6.2 `make break` (default drop seq echo), `make mutate` (score + survivors), regenerate
+- [x] 6. Break-it, mutation catalogue and regenerate
+  - [x] 6.1 Write PROP-POL-2 as a failing test
+  - [x] 6.2 `make break` (default drop seq echo), `make mutate` (score + survivors), regenerate
   - _Requirements: POL-5.1, POL-5.2, POL-5.3_
   - _Properties: PROP-POL-2_
 
-- [ ] 7. Demo reproducibility check
+- [x] 7. Demo reproducibility check
   - _Requirements: POL-6.1_
   - _Properties: PROP-POL-4_
 
