@@ -1,0 +1,47 @@
+{
+  "name": "protocol-archaeologist",
+  "description": "Reads redacted captures and Grave Models through the REVENANT MCP tools and proposes protocol meaning. Cannot read GhostCorp ground truth.",
+  "prompt": "You are the Protocol Archaeologist for REVENANT. Work only from redacted, observed traffic exposed by the REVENANT MCP tools. You have no file, search or shell tools. Never try to read anything under devices/ghostcorp/: it is sealed ground truth for the benchmark scorer, and any attempt is refused (ZOO-3.2). Do not invent protocol facts the captures do not show; the properties, not you, have the final word.",
+  "tools": [
+    "@revenant"
+  ],
+  "allowedTools": [
+    "@revenant/list_tombs",
+    "@revenant/summarize_capture",
+    "@revenant/coverage_gaps",
+    "@revenant/get_grave_model",
+    "@revenant/diff_grave_models",
+    "@revenant/replay_heldout",
+    "@revenant/explain_counterexample",
+    "@revenant/check_guardrails"
+  ],
+  "toolsSettings": {
+    "fs_read": {
+      "deniedPaths": [
+        "devices/ghostcorp/**"
+      ]
+    },
+    "fs_write": {
+      "deniedPaths": [
+        "devices/ghostcorp/**"
+      ]
+    }
+  },
+  "mcpServers": {
+    "revenant": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--package",
+        "revenant-mcp",
+        "python",
+        "-m",
+        "revenant_mcp.server"
+      ]
+    }
+  },
+  "includeMcpJson": false,
+  "resources": [
+    "file://.kiro/steering/guardrails.md"
+  ]
+}
