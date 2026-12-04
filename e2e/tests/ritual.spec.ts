@@ -57,6 +57,26 @@ test("a ritual streams its events and finishes all four stages", async ({ page, 
   }
   expect(await page.getByTestId("stream-line").count()).toBeGreaterThan(0);
   await expect(page.getByTestId("ritual-error")).toHaveCount(0);
+  // A finished ritual closes its stream; it must not claim to be reconnecting.
+  await page.waitForTimeout(4_000);
+  await expect(page.getByText("lost contact with the spirits")).toHaveCount(0);
+});
+
+test("Begin ritual from the graveyard starts a real ritual, not /ritual/new", async ({ page }) => {
+  await page.goto("/graveyard");
+  await page.getByRole("link", { name: "Begin ritual" }).first().click();
+  await expect(page).toHaveURL(/\/ritual\/(?!new)[^/?]+$/);
+  await expect(page.getByTestId("step-exhume")).toHaveAttribute("data-status", "done", {
+    timeout: 30_000,
+  });
+  await expect(page.getByTestId("ritual-load-error")).toHaveCount(0);
+});
+
+test("Try a resurrection on the landing page starts the demo ritual", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Try a resurrection" }).click();
+  await expect(page).toHaveURL(/\/ritual\/(?!new)[^/?]+$/);
+  await expect(page.getByTestId("backend-label")).toContainText("replay");
 });
 
 test("Proof of Life shows the matrix, coverage and a passing summary", async ({ page }) => {
@@ -66,4 +86,11 @@ test("Proof of Life shows the matrix, coverage and a passing summary", async ({ 
   await expect(page.getByTestId("coverage")).toBeVisible();
   await expect(page.getByTestId("proof-summary")).toHaveAttribute("data-passing", "true");
   await expect(page.getByTestId("backend-label")).toContainText("replay");
+
+  // POL-5.1 / POL-5.3: Break it fails the proof with a counterexample; Regenerate heals it.
+  await page.getByRole("button", { name: "Break it" }).click();
+  await expect(page.getByTestId("proof-summary")).toHaveAttribute("data-passing", "false");
+  await expect(page.getByTestId("counterexample-json").first()).toBeVisible();
+  await page.getByRole("button", { name: "Regenerate" }).click();
+  await expect(page.getByTestId("proof-summary")).toHaveAttribute("data-passing", "true");
 });

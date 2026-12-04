@@ -66,16 +66,16 @@ export function fetchZooScore(seed: number): Promise<BenchmarkScore> {
   return fetchJson<BenchmarkScore>(`/api/zoo/${seed}/score`);
 }
 
-/** Start a blind resurrection of a Ghost Zoo seed (POST /api/rituals). */
-export async function startZooRitual(seed: number): Promise<Ritual> {
+/** Start a ritual for a Ghost Zoo seed or an existing tomb (POST /api/rituals). */
+export async function startRitual(req: RitualRequest): Promise<Ritual> {
   if (FIXTURE_MODE) {
-    if (seed !== FIXTURE_SEED) {
+    if (req.seed != null && req.seed !== FIXTURE_SEED) {
       throw new ApiError(404, `Fixture mode only has seed ${FIXTURE_SEED} recorded`);
     }
     return {
       id: "r-0001",
       tomb_id: "ghostcorp-specterbulb",
-      seed,
+      seed: FIXTURE_SEED,
       llm_backend: "replay",
       status: "running",
       started_at: "2026-11-24T10:00:00Z",
@@ -84,11 +84,21 @@ export async function startZooRitual(seed: number): Promise<Ritual> {
   const res = await fetch(`${API_BASE}/api/rituals`, {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify({ seed } satisfies RitualRequest),
+    body: JSON.stringify(req),
   });
-  if (!res.ok) throw new ApiError(res.status, `${res.status} ${res.statusText}`);
+  if (!res.ok) {
+    // The API answers with a problem+json body; its detail says why (e.g. no capture yet).
+    const detail = await res.json().then(
+      (p: { detail?: string }) => p.detail,
+      () => undefined,
+    );
+    throw new ApiError(res.status, detail ?? `${res.status} ${res.statusText}`);
+  }
   return (await res.json()) as Ritual;
 }
+
+/** Start a blind resurrection of a Ghost Zoo seed. */
+export const startZooRitual = (seed: number): Promise<Ritual> => startRitual({ seed });
 
 /** Grave Model for a tomb. Fixture mode serves grave.json. */
 export function fetchGrave(tombId: string): Promise<GraveModel> {
@@ -181,7 +191,13 @@ export function subscribe(
   es.onopen = () => opts.onConnection?.("open");
   es.onerror = () => opts.onConnection?.("reconnecting");
   // The API sends named SSE events (`event: <type>`), which `onmessage` never receives.
-  const handle = (msg: Event) => onEvent(JSON.parse((msg as MessageEvent<string>).data) as RitualEvent);
+  const handle = (msg: Event) => {
+    const event = JSON.parse((msg as MessageEvent<string>).data) as RitualEvent;
+    onEvent(event);
+    // The server ends the stream after a terminal event; without close() the browser
+    // would treat that as a dropped connection and show "reconnecting" forever.
+    if (event.type === "ritual.completed" || event.type === "ritual.error") es.close();
+  };
   es.onmessage = handle;
   for (const type of EVENT_TYPES) es.addEventListener(type, handle);
   return () => es.close();

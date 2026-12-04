@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useReducer, useState } from "react";
-import { useParams } from "react-router-dom";
-import { subscribe } from "../api";
+import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { startRitual, subscribe } from "../api";
 import {
   STAGES,
   formatElapsed,
@@ -202,8 +202,15 @@ export function RitualView({
   );
 }
 
+/** Route id that starts a fresh ritual (`/ritual/new?tomb=<id>`). */
+export const NEW_RITUAL = "new";
+/** Tomb the landing page's "Try a resurrection" uses when no tomb is given. */
+export const DEMO_TOMB = "ghostcorp-specterbulb";
+
 export function Ritual() {
   const { id = "" } = useParams();
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [state, dispatch] = useReducer(reduceRitual, initialRitualState);
   const [connection, setConnection] = useState<"open" | "reconnecting">("open");
   const [loadFailed, setLoadFailed] = useState<string | null>(null);
@@ -211,13 +218,25 @@ export function Ritual() {
 
   useEffect(() => {
     setLoadFailed(null);
+    if (id === NEW_RITUAL) {
+      // "Begin ritual" and the landing CTA link here: start one, then follow its real id.
+      let live = true;
+      startRitual({ tomb_id: params.get("tomb") ?? DEMO_TOMB })
+        .then((r) => live && navigate(`/ritual/${encodeURIComponent(r.id)}`, { replace: true }))
+        .catch((e: unknown) => {
+          if (live) setLoadFailed(e instanceof Error ? e.message : "Could not start the ritual");
+        });
+      return () => {
+        live = false;
+      };
+    }
     try {
       return subscribe(id, dispatch, { onConnection: setConnection });
     } catch (e) {
       setLoadFailed(e instanceof Error ? e.message : "Could not open the event stream");
       return undefined;
     }
-  }, [id]);
+  }, [id, params, navigate]);
 
   return (
     <main className="relative z-10 mx-auto max-w-4xl p-8">
