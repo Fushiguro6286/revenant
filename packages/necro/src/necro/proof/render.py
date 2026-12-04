@@ -20,6 +20,9 @@ from necro.contracts.grave import Endpoint, GraveModel, MessageType
 from necro.seance.label import is_reconstructed
 
 _STATIC = ("conftest.py", "support.py")
+#: Requests that reach the cloud: from the device itself or from its companion app. The
+#: generated server answers both, so both are replayed.
+_REQUEST_DIRECTIONS = ("device->cloud", "app->cloud")
 
 
 def _env() -> jinja2.Environment:
@@ -56,7 +59,7 @@ def _match_type(types: list[MessageType], endpoint_id: str, body: Any) -> Messag
     for mt in types:
         if (
             mt.endpoint_id == endpoint_id
-            and mt.direction == "device->cloud"
+            and mt.direction in _REQUEST_DIRECTIONS
             and sorted(mt.key_set) == keys
         ):
             return mt
@@ -154,7 +157,7 @@ def _commands(
     out: list[dict[str, Any]] = []
     for mt in mts:
         ep = by_endpoint.get(mt.endpoint_id)
-        if ep is None or mt.direction != "device->cloud" or mt.id not in rules:
+        if ep is None or mt.direction not in _REQUEST_DIRECTIONS or mt.id not in rules:
             continue
         names = re.findall(r"\{([^{}/]+)\}", ep.template)
         seen: dict[str, str] = next((h["path_params"] for h in history if h["type"] == mt.id), {})

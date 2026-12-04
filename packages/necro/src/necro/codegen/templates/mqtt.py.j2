@@ -10,13 +10,46 @@ import time
 import uuid
 from collections import deque
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, ValidationError
 
 MQTT_HOST = os.environ.get("MQTT_HOST", "127.0.0.1")
 MQTT_PORT = int(os.environ.get("MQTT_PORT", "1883"))
 MAX_PAYLOAD_BYTES = int(os.environ.get("MAX_PAYLOAD_BYTES", "65536"))
+RECONNECT_S = float(os.environ.get("MQTT_RECONNECT_S", "2"))
+
+
+class Publisher(Protocol):
+    """Anything that can publish one MQTT message (the relay handlers inject this)."""
+
+    async def publish(self, topic: str, payload: bytes) -> None: ...
+
+
+class Connection:
+    """The server's one MQTT connection, shared by this component and the HTTP relays."""
+
+    def __init__(self) -> None:
+        self.client: Any = None  # set by run() while connected
+        self._sent: deque[tuple[str, bytes]] = deque(maxlen=256)
+
+    async def publish(self, topic: str, payload: bytes) -> None:
+        client = self.client
+        if client is None:
+            raise ConnectionError("MQTT broker unavailable")
+        self._sent.append((topic, payload))
+        await client.publish(topic, payload)
+
+    def is_own(self, topic: str, payload: bytes) -> bool:
+        """True once per publish of ours that the broker echoes back on a subscribed topic."""
+        entry = (topic, payload)
+        if entry in self._sent:
+            self._sent.remove(entry)
+            return True
+        return False
+
+
+CONNECTION = Connection()
 
 # In-memory per-device state: device key -> state variable -> value.
 STATE: dict[str, dict[str, Any]] = {}
@@ -188,23 +221,33 @@ def dispatch(topic: str, raw: bytes) -> list[tuple[str, bytes]]:
 
 
 async def run() -> None:
+    """Serve device topics on the shared connection; reconnect until cancelled."""
     import aiomqtt
 
-    sent: deque[tuple[str, bytes]] = deque(maxlen=256)  # ignore our own publishes
-    async with aiomqtt.Client(MQTT_HOST, MQTT_PORT) as client:
-        for flt in SUBSCRIPTIONS:
-            await client.subscribe(flt)
-        async for message in client.messages:
-            topic = str(message.topic)
-            payload = message.payload
-            raw = bytes(payload) if isinstance(payload, bytes | bytearray) else b""
-            if (topic, raw) in sent:
-                sent.remove((topic, raw))
-                continue
-            for out_topic, out_payload in dispatch(topic, raw):
-                sent.append((out_topic, out_payload))
-                await client.publish(out_topic, out_payload)
+    while True:
+        try:
+            async with aiomqtt.Client(MQTT_HOST, MQTT_PORT) as client:
+                CONNECTION.client = client
+                for flt in SUBSCRIPTIONS:
+                    await client.subscribe(flt)
+                async for message in client.messages:
+                    topic = str(message.topic)
+                    payload = message.payload
+                    raw = bytes(payload) if isinstance(payload, bytes | bytearray) else b""
+                    if CONNECTION.is_own(topic, raw):
+                        continue
+                    for out_topic, out_payload in dispatch(topic, raw):
+                        await CONNECTION.publish(out_topic, out_payload)
+        except aiomqtt.MqttError:
+            pass  # broker unreachable or dropped: relays answer 503 until it is back
+        finally:
+            CONNECTION.client = None
+        await asyncio.sleep(RECONNECT_S)
 
 
 if __name__ == "__main__":
+    import sys
+
+    if sys.platform == "win32":  # aiomqtt needs a selector event loop on Windows
+        asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
     asyncio.run(run())

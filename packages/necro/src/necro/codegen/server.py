@@ -6,6 +6,7 @@ Iteration is sorted so output is deterministic (PROP-GEN-2).
 """
 
 import keyword
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -18,6 +19,7 @@ from necro.contracts.grave import (
     FieldRule,
     GraveModel,
     MessageType,
+    Relay,
     StateRule,
     UnknownRule,
     VolatileRule,
@@ -41,12 +43,22 @@ class ModelField:
 
 
 @dataclass
+class RelayPlan:
+    """One HTTP-to-MQTT relay of a request variant (GEN-1.5, GEN-1.6)."""
+
+    segments: list[list[object]]  # topic template: [[is_param, text], ...]
+    params: dict[str, str]  # topic parameter -> request path parameter
+    rules: list[str] = field(default_factory=list)  # lines building `relay_body`
+
+
+@dataclass
 class Variant:
     index: int
     extra: str
     fields: list[ModelField] = field(default_factory=list)
     state_sets: list[str] = field(default_factory=list)
     rules: list[str] = field(default_factory=list)
+    relays: list[RelayPlan] = field(default_factory=list)
 
 
 @dataclass
@@ -60,6 +72,7 @@ class EndpointPlan:
 @dataclass
 class ServerPlan:
     device_label: str
+    mqtt: bool = False  # app.py shares the MQTT component's connection and state (GEN-1.7)
     endpoints: list[EndpointPlan] = field(default_factory=list)
 
 
@@ -207,15 +220,22 @@ def _value_expr(rule: FieldRule, index: int, response: MessageType | None) -> tu
 
 
 def _rule_lines(
-    rule: FieldRule, index: int, response: MessageType | None, transport: str = "http"
+    rule: FieldRule,
+    index: int,
+    response: MessageType | None,
+    transport: str = "http",
+    target: str = "body",
 ) -> list[str]:
-    """Source lines applying one rule; shared by the HTTP and MQTT templates."""
+    """Source lines applying one rule; shared by the HTTP and MQTT templates.
+
+    `target` names the variable that receives body fields (`relay_body` for relay payloads).
+    """
     comment, expr = _value_expr(rule, index, response)
     parts = rule.path.split(".")
     head, rest = parts[0], parts[1:]
     lines = [comment] if comment else []
     if head == "body" or (transport == "mqtt" and head == "payload"):
-        lines.append(f"body = _put(body, {lit(rest)}, {expr})")
+        lines.append(f"{target} = _put({target}, {lit(rest)}, {expr})")
     elif transport == "http" and head == "headers" and rest:
         lines.append(f"headers[{lit('.'.join(rest))}] = str({expr})")
     elif transport == "http" and head == "status":
@@ -225,15 +245,47 @@ def _rule_lines(
     return lines
 
 
+_IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
+_BODY_METHODS = {"POST", "PUT", "PATCH"}
+
+
+def _relay_plan(relay: Relay, grave: GraveModel, mts: dict[str, MessageType]) -> RelayPlan | None:
+    """Plan one relay, or None when its topic cannot be built from the request path (GEN-1.5).
+
+    A relay is skipped, never guessed at, if its MQTT message type has no MQTT endpoint or the
+    topic has a parameter that `param_map` does not supply.
+    """
+    from necro.codegen.mqtt import topic_segments  # late: mqtt.py imports this module
+
+    mqtt_type = mts.get(relay.mqtt_type)
+    target = next((e for e in grave.endpoints if mqtt_type and e.id == mqtt_type.endpoint_id), None)
+    if target is None or target.transport != "mqtt":
+        return None
+    segments = topic_segments(target.template)
+    by_topic = {topic_param: path_param for path_param, topic_param in relay.param_map.items()}
+    needed = {str(text) for is_param, text in segments if is_param}
+    if not needed <= set(by_topic):
+        return None
+    plan = RelayPlan(segments=segments, params={n: by_topic[n] for n in sorted(needed)})
+    for k, rule in enumerate(sorted(relay.fields, key=lambda f: f.path)):
+        plan.rules.extend(_rule_lines(rule, k, mqtt_type, "mqtt", "relay_body"))
+    return plan
+
+
 def build_server_plan(grave: GraveModel) -> ServerPlan:
-    plan = ServerPlan(device_label=grave.device.label)
+    from necro.codegen.mqtt import uses_mqtt  # late: mqtt.py imports this module
+
+    plan = ServerPlan(device_label=grave.device.label, mqtt=uses_mqtt(grave))
     mts = {m.id: m for m in sorted(grave.message_types, key=lambda m: m.id)}
+    eps = {e.id: e for e in grave.endpoints}
     http_eps = sorted((e for e in grave.endpoints if e.transport == "http"), key=lambda e: e.id)
     for i, ep in enumerate(http_eps):
-        eplan = EndpointPlan(index=i, path=ep.template, method=(ep.method or "POST").upper())
-        requests = [
-            m for m in mts.values() if m.endpoint_id == ep.id and m.direction == "device->cloud"
-        ]
+        method = (ep.method or "POST").upper()
+        eplan = EndpointPlan(index=i, path=ep.template, method=method)
+        # Requests come from the device, or from the owner's app (commands) on body methods.
+        directions = {"device->cloud"} | ({"app->cloud"} if method in _BODY_METHODS else set())
+        requests = [m for m in mts.values() if m.endpoint_id == ep.id and m.direction in directions]
+        relay_params: set[str] = set()
         for j, mt in enumerate(requests):
             fields, strict_extra = _variant_fields(mt)
             variant = Variant(index=j, extra="forbid" if strict_extra else "allow", fields=fields)
@@ -244,11 +296,38 @@ def build_server_plan(grave: GraveModel) -> ServerPlan:
                         variant.state_sets.append(
                             f"_set_state(state, {lit(var.name)}, req_body, {lit(parts[1:])})"
                         )
-            rules = [r for r in grave.response_rules if r.request_type == mt.id]
+            rules = [
+                r
+                for r in grave.response_rules
+                if r.request_type == mt.id and not _is_mqtt(mts.get(r.response_type), eps)
+            ]
             for rr in rules[:1]:
                 response = mts.get(rr.response_type)
                 for k, rule in enumerate(sorted(rr.fields, key=lambda f: f.path)):
                     variant.rules.extend(_rule_lines(rule, k, response))
+            for relay in sorted(grave.relays, key=lambda r: r.id):
+                if relay.http_type != mt.id:
+                    continue
+                rplan = _relay_plan(relay, grave, mts)
+                if rplan is not None:
+                    variant.relays.append(rplan)
+                    relay_params |= set(rplan.params.values())
             eplan.variants.append(variant)
+        # Relay path parameters use the `path` converter so a `/` reaches the validator and is
+        # rejected with 422 (GEN-1.6) instead of silently failing to route.
+        eplan.path = _path_converters(ep.template, relay_params)
         plan.endpoints.append(eplan)
     return plan
+
+
+def _is_mqtt(response: MessageType | None, eps: dict[str, Any]) -> bool:
+    target = eps.get(response.endpoint_id) if response is not None else None
+    return target is not None and target.transport == "mqtt"
+
+
+def _path_converters(template: str, names: set[str]) -> str:
+    def swap(match: re.Match[str]) -> str:
+        name = match.group(1)
+        return "{" + name + ":path}" if name in names else match.group(0)
+
+    return re.sub(r"\{(" + _IDENT.pattern + r")\}", swap, template)

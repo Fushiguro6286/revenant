@@ -10,6 +10,10 @@ Stages, each using the existing module of its spec, in order:
 4. codegen  : ``necro.codegen.recipe.package_recipe`` -> ``recipes/<vendor>-<model>/``
 5. proof    : ``necro.proof.render`` + plain pytest with the ``necro.proof.plugin`` plugin
 
+Stages 2 to 5 live in ``resurrect_capture`` and know nothing about where the capture came from:
+``captures/ghostcorp/``, ``captures/real/`` and ``captures/community/`` all use it. A capture the
+redaction verifier flags is refused before decipher (GRD-4).
+
 A failing stage stops the ritual and is named in the error. There is no fallback: if the LLM
 stage cannot run (missing replay fixture, prompt blocked by the redaction gate) the ritual
 fails at ``epitaph`` instead of silently writing a different Epitaph. Nothing here reads
@@ -32,6 +36,7 @@ from pathlib import Path
 import capture_ghostcorp
 from necro.capture.guard import CaptureRefused, confirm_owner_interactively
 from necro.capture.io import CaptureError, read_rvc
+from necro.capture.verify import scan_file
 from necro.codegen.recipe import package_recipe, render_readme
 from necro.contracts.grave import GraveModel
 from necro.contracts.proof import Proof
@@ -41,6 +46,7 @@ from necro.epitaph import write as write_epitaph
 from necro.llm import LlmProvider, LlmRequest, LlmResult, get_provider
 from necro.proof import render as render_proof
 
+SLOTS = ("ghostcorp", "real", "community")
 STAGES = ("capture", "decipher", "epitaph", "codegen", "proof")
 _HEADING = re.compile(r"^## (REQ-[A-Z0-9]+-\d+)\s+\(grave: rule (\S+) \S+ (\S+)\)\s*$")
 _REQ_HEADING = re.compile(r"^## (REQ-[A-Z0-9]+-\d+)\s")
@@ -123,9 +129,37 @@ def resurrect(
         raise StageError("capture", f"refused: {exc}") from exc
     except RuntimeError as exc:
         raise StageError("capture", str(exc)) from exc
+    return resurrect_capture(
+        captured.path,
+        recipes_root=recipes_root,
+        epitaph_writer=epitaph_writer,
+        profile=profile,
+    )
+
+
+def discover_captures(root: Path) -> list[tuple[str, Path]]:
+    """(slot, path) for every ``*.rvc.jsonl`` under the three capture slots, in slot order."""
+    return [(slot, path) for slot in SLOTS for path in sorted((root / slot).glob("*.rvc.jsonl"))]
+
+
+def resurrect_capture(
+    capture: Path,
+    *,
+    recipes_root: Path,
+    epitaph_writer: EpitaphWriter = llm_epitaph,
+    profile: str | None = None,
+) -> ResurrectResult:
+    """Stages 2 to 5 for an existing redacted capture from any slot (ZOO-5.1)."""
     # 2. decipher
     try:
-        header, events = read_rvc(captured.path)
+        hits = scan_file(capture)
+        if hits:
+            line, kind, _ = hits[0]
+            raise ValueError(
+                f"{capture.name} is not redacted ({len(hits)} finding(s), first: {kind} on "
+                f"line {line}); redact it before it enters the pipeline"
+            )
+        header, events = read_rvc(capture)
         grave = decipher((header, events))
         heldout = list(split(events)[1].events)
     except (CaptureError, OSError, ValueError) as exc:
@@ -172,11 +206,21 @@ def _run_proof_with(
     with tempfile.TemporaryDirectory() as tmp:
         ctx = Path(tmp) / "context.json"
         ctx.write_text(json.dumps(context, sort_keys=True), encoding="utf-8")
+        # Pin the rootdir to the recipe (as proof.mutate does). Otherwise pytest picks the first
+        # ancestor with no ini file, e.g. the home folder, walks every sibling under the temp
+        # folder (a sibling deleted mid-walk aborts collection) and writes machine-specific
+        # paths into the property ids.
+        ini = Path(tmp) / "pytest.ini"
+        ini.write_text("[pytest]\n", encoding="utf-8")
         argv = [
             sys.executable,
             "-m",
             "pytest",
             str(recipe / "proof"),
+            "-c",
+            str(ini),
+            "--rootdir",
+            str(recipe),
             "-p",
             "necro.proof.plugin",
             "-p",
@@ -201,22 +245,32 @@ def _run_proof_with(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Capture, decipher, epitaph, codegen, proof.")
     parser.add_argument("--seed", type=int, default=7)
+    parser.add_argument(
+        "--capture",
+        type=Path,
+        default=None,
+        help="run stages 2-5 on this redacted capture (real/community/ghostcorp slot)",
+    )
     parser.add_argument("--out", type=Path, default=Path("captures/ghostcorp"))
     parser.add_argument("--recipes", type=Path, default=Path("recipes"))
     parser.add_argument("--maps-dir", type=Path, default=None)
     parser.add_argument("--i-own-this-device", action="store_true", dest="owner_attested")
     args = parser.parse_args(argv)
     attested = args.owner_attested
-    if not attested and sys.stdin.isatty():
+    # An existing capture carries its own attestation (owner_attested is const true in its header).
+    if args.capture is None and not attested and sys.stdin.isatty():
         attested = confirm_owner_interactively()
     try:
-        result = resurrect(
-            args.seed,
-            out_dir=args.out,
-            recipes_root=args.recipes,
-            maps_dir=args.maps_dir,
-            owner_attested=attested,
-        )
+        if args.capture is not None:
+            result = resurrect_capture(args.capture, recipes_root=args.recipes)
+        else:
+            result = resurrect(
+                args.seed,
+                out_dir=args.out,
+                recipes_root=args.recipes,
+                maps_dir=args.maps_dir,
+                owner_attested=attested,
+            )
     except StageError as exc:
         print(f"resurrect: {exc}", file=sys.stderr)
         return 2

@@ -20,6 +20,7 @@ dev = [
   "fastapi>=0.165.0",
   "httpx>=0.29.0",
   "uvicorn>=0.55.0",
+  "aiomqtt>=2.5.1",
 ]
 
 # Runtime deps of services/api (the hosted-demo image installs this group, not `dev`).

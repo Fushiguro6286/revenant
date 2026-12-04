@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from necro.codegen.ha import build_ha_plan
-from necro.codegen.mqtt import build_mqtt_plan
+from necro.codegen.mqtt import uses_mqtt
 from necro.codegen.power import recipe_power_files
 from necro.codegen.render import generate, make_env
 from necro.contracts.grave import GraveModel, UnknownRule
@@ -77,7 +77,7 @@ def render_readme(grave: GraveModel, proof_note: str) -> str:
     plan = _ReadmePlan(
         label=_md(grave.device.label),
         seance=is_reconstructed(grave),
-        mqtt=bool(build_mqtt_plan(grave).endpoints),
+        mqtt=uses_mqtt(grave),
         proof_note=_md(proof_note),
         unknowns=_unknown_warnings(grave),
     )
@@ -96,7 +96,7 @@ def package_recipe(grave: GraveModel, recipes_root: Path, *, epitaph: str | None
     (root / "proof").mkdir(parents=True, exist_ok=True)
     generate(grave, server_dir)
 
-    mqtt = bool(build_mqtt_plan(grave).endpoints)
+    mqtt = uses_mqtt(grave)
     ha = build_ha_plan(grave) is not None
     seance = is_reconstructed(grave)
     env = make_env()

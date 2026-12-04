@@ -8,6 +8,7 @@ Assumed API: `necro.codegen.make_env()` -> jinja2.Environment with a `lit` filte
 """
 
 import ast
+import re
 import tempfile
 from pathlib import Path
 from typing import Any
@@ -43,7 +44,7 @@ ADVERSARIAL = [
 adv_text = st.one_of(
     st.sampled_from(ADVERSARIAL),
     st.text(
-        alphabet=st.characters(blacklist_categories=("Cs",)),
+        alphabet=st.characters(blacklist_categories=("Cs",)),  # type: ignore[arg-type]
         max_size=30,
     ),
     st.builds(
@@ -246,3 +247,130 @@ def test_lit_is_deterministic_and_key_order_independent(value: Any) -> None:
     if isinstance(value, dict):
         reordered = dict(reversed(list(value.items())))
         assert lit(reordered) == lit(value)
+
+
+def _relay_grave(
+    http_path: str, topic: str, param_key: str, param_val: str, field_path: str, const: str
+) -> GraveModel:
+    """A Grave Model whose relay carries hostile strings in every captured position."""
+
+    def mt(mid: str, ep: str, direction: str) -> dict[str, Any]:
+        return {
+            "id": mid,
+            "endpoint_id": ep,
+            "direction": direction,
+            "key_set": ["k"],
+            "body_schema": {"type": "object"},
+            "sample_count": 1,
+            "provenance": _prov(),
+        }
+
+    return GraveModel.model_validate(
+        {
+            "grave_version": 1,
+            "device": {"vendor": "ghostcorp", "model": "specterbulb", "label": "SpecterBulb"},
+            "mode": "pre-mortem",
+            "transports": ["http", "mqtt"],
+            "endpoints": [
+                {
+                    "id": "ep_http",
+                    "transport": "http",
+                    "template": http_path,
+                    "method": "POST",
+                    "provenance": _prov(),
+                },
+                {"id": "ep_mqtt", "transport": "mqtt", "template": topic, "provenance": _prov()},
+            ],
+            "message_types": [
+                mt("mt_http", "ep_http", "app->cloud"),
+                mt("mt_mqtt", "ep_mqtt", "cloud->device"),
+            ],
+            "response_rules": [],
+            "relays": [
+                {
+                    "id": "relay-1",
+                    "http_type": "mt_http",
+                    "mqtt_type": "mt_mqtt",
+                    "param_map": {param_key: param_val},
+                    "fields": [
+                        {
+                            "kind": "constant",
+                            "path": field_path,
+                            "value": const,
+                            "provenance": _prov(),
+                        },
+                        {
+                            "kind": "echo",
+                            "path": "payload.echo",
+                            "source": "request.path." + param_key,
+                            "provenance": _prov(),
+                        },
+                    ],
+                    "provenance": _prov(),
+                }
+            ],
+            "state_vars": [],
+            "timing": {},
+            "split": {
+                "train_events": 1,
+                "heldout_events": 0,
+                "heldout_from": "2025-01-01T00:00:00Z",
+            },
+        }
+    )
+
+
+#: Templates that make the relay actually render: topic params covered by the param map.
+_relay_args = st.tuples(
+    st.one_of(adv_text, st.builds(lambda a: f"/{a}/{{serial}}/x", adv_text)),
+    st.one_of(adv_text, st.builds(lambda a: f"{a}/{{serial}}/cmd", adv_text)),
+    st.one_of(adv_text, st.just("serial")),
+    st.one_of(adv_text, st.just("serial")),
+    adv_text,
+    adv_text,
+)
+
+
+@pytest.mark.prop("PROP-GEN-1")
+@settings(deadline=None, max_examples=40)
+@given(args=_relay_args)
+def test_relay_sources_are_safe_and_captured_strings_round_trip(
+    args: tuple[str, str, str, str, str, str],
+) -> None:
+    """Relay topics, param names, field paths and constants never become executable code."""
+    from necro.codegen import generate
+
+    http_path, topic, param_key, param_val, field_path, const = args
+    with tempfile.TemporaryDirectory() as d:
+        files = generate(_relay_grave(*args), Path(d))
+        assert {f.name for f in files} >= {"app.py", "mqtt.py"}
+        consts: set[str] = set()
+        for f in files:
+            if f.suffix != ".py":
+                continue
+            tree = ast.parse(f.read_text(encoding="utf-8"), filename=str(f))
+            assert _forbidden_uses(tree) == [], f.name
+            consts |= _str_constants(tree)
+    assert const in consts
+    # A relay renders only if param_map supplies every topic parameter; its literal segments
+    # are then emitted one by one through lit().
+    segments = topic.split("/")
+    params = {s[1:-1] for s in segments if re.fullmatch(r"\{[A-Za-z_][A-Za-z0-9_]*\}", s)}
+    if params <= {param_val}:
+        for segment in segments:
+            if segment[1:-1] not in params or not segment.startswith("{"):
+                assert segment in consts
+
+
+@pytest.mark.prop("PROP-GEN-2")
+@settings(deadline=None, max_examples=25)
+@given(args=_relay_args)
+def test_relay_generation_is_byte_identical(args: tuple[str, str, str, str, str, str]) -> None:
+    """Generating a Grave Model with relays twice yields byte-identical files."""
+    from necro.codegen import generate
+
+    grave = _relay_grave(*args)
+    with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b:
+        fa = generate(grave, Path(a))
+        fb = generate(grave, Path(b))
+        assert _snapshot(Path(a), fa) == _snapshot(Path(b), fb)

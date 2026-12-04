@@ -24,13 +24,6 @@ services:
     ports:
       - "127.0.0.1:1883:1883"
 
-  mqtt-component:
-    build: ./server
-    command: ["python", "mqtt.py"]
-    environment:
-      MQTT_HOST: "broker"
-    depends_on:
-      - broker
 {% endif %}
 {% if plan.ha %}
 

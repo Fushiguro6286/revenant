@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -33,13 +34,40 @@ def data() -> dict[str, Any]:
 
 
 @pytest.fixture(scope="module")
-def server() -> Any:
+def server() -> Iterator[Any]:
+    from anyio.from_thread import start_blocking_portal
     from fastapi.testclient import TestClient
 
-    path = HERE.parent / "server" / "app.py"
+    server_dir = HERE.parent / "server"
+    if str(server_dir) not in sys.path:  # app.py imports its sibling mqtt.py on MQTT recipes
+        sys.path.insert(0, str(server_dir))
+    path = server_dir / "app.py"
     spec = importlib.util.spec_from_file_location("revenant_generated_server", path)
     assert spec is not None and spec.loader is not None
     module: ModuleType = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
-    return TestClient(module.app), module
+    if hasattr(module, "set_publisher"):
+        # No broker runs in-process. Relayed messages are recorded instead of sent, so the
+        # HTTP reply is checked as the captured cloud gave it (with its broker up).
+        module.set_publisher(_RecordingPublisher())
+    client = TestClient(module.app)
+    # One event loop for the whole module instead of one per request. Each new loop on Windows
+    # builds a loopback socketpair, and with hundreds per run one handshake can stall forever.
+    # Not `with client:`, which would run the lifespan and dial an MQTT broker (no network).
+    with start_blocking_portal(**client.async_backend) as portal:
+        client.portal = portal
+        try:
+            yield client, module
+        finally:
+            client.portal = None
+
+
+class _RecordingPublisher:
+    """Stands in for the MQTT connection: keeps every relayed message, sends nothing."""
+
+    def __init__(self) -> None:
+        self.sent: list[tuple[str, bytes]] = []
+
+    async def publish(self, topic: str, payload: bytes) -> None:
+        self.sent.append((topic, payload))

@@ -57,3 +57,33 @@ def test_replay_properties_fail_when_server_drops_the_echo() -> None:
         )
         assert result.returncode != 0
         assert "echo" in result.stdout
+
+
+def test_app_to_cloud_requests_are_replayed() -> None:
+    """Requests from the companion app reach the generated server too, so they get properties."""
+    from necro.contracts.capture import HttpEvent
+    from necro.proof.render import build_data
+
+    grave = _grave(NAMES, "ok", "int")
+    app_grave = grave.model_copy(
+        update={
+            "message_types": [
+                m.model_copy(update={"direction": "app->cloud"})
+                if m.direction == "device->cloud"
+                else m
+                for m in grave.message_types
+            ]
+        }
+    )
+    heldout = [
+        HttpEvent.model_validate(
+            {**e.model_dump(mode="json"), "direction": "app->cloud"}
+            if e.direction == "device->cloud"
+            else e.model_dump(mode="json")
+        )
+        for e in _heldout(NAMES, "ok", "int", [1, 2], True)
+    ]
+    data = build_data(app_grave, heldout, {"mt_req": "REQ-HB-1"})
+    assert [t["id"] for t in data["types"]] == ["mt_req"]
+    assert data["types"][0]["samples"] == [0, 1]
+    assert [c["type"] for c in data["commands"]] == ["mt_req"]

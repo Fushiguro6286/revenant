@@ -25,6 +25,11 @@ def topic_segments(template: str) -> Segments:
     return out
 
 
+def uses_mqtt(grave: GraveModel) -> bool:
+    """True when the server needs the MQTT component: it handles device topics or relays."""
+    return bool(build_mqtt_plan(grave).endpoints) or bool(grave.relays)
+
+
 @dataclass
 class MqttVariant:
     index: int

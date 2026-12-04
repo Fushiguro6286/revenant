@@ -71,7 +71,7 @@ def generate(grave: GraveModel, out_dir: Path) -> list[Path]:
         "grave_data.py": env.get_template("grave_data.py.j2").render(grave=grave),
     }
     mqtt_plan = build_mqtt_plan(grave)
-    if mqtt_plan.endpoints:
+    if mqtt_plan.endpoints or grave.relays:  # relays need the shared connection (GEN-1.7)
         outputs["mqtt.py"] = env.get_template("mqtt.py.j2").render(plan=mqtt_plan)
     from necro.codegen.ha import build_ha_plan
 
