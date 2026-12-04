@@ -45,7 +45,7 @@ def _sorted_items(mapping: dict[str, Any]) -> list[tuple[str, Any]]:
 
 def make_env() -> jinja2.Environment:
     """Environment for Python output: no autoescape, strict, `lit` filter, sorted helpers."""
-    env = jinja2.Environment(
+    env = jinja2.Environment(  # nosec B701 - renders Python source, not HTML; values go through lit()
         loader=jinja2.PackageLoader("necro.codegen", "templates"),
         autoescape=False,  # noqa: S701 - Python source, not HTML; values go through lit()
         undefined=jinja2.StrictUndefined,

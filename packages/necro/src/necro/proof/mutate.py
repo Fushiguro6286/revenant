@@ -15,7 +15,7 @@ import json
 import os
 import re
 import shutil
-import subprocess  # noqa: S404 - fixed argument list, never a shell
+import subprocess  # noqa: S404 - fixed argument list, never a shell  # nosec B404
 import sys
 import tempfile
 from collections.abc import Callable

@@ -111,3 +111,16 @@ after reading kiro.dev docs; open questions are in `docs/KIRO_TODO.md`.
   on its own. The latency limit was not changed. Known limit: the timing property is load-sensitive.
 - `docs/DEVLOG.md` had been re-saved in the Windows ANSI codepage (every `·` became byte 0xB7).
   It was decoded as cp1252 and written back as UTF-8; no other text changed.
+## 2026-12-04 - First CI run on GitHub fixed (Claude Code)
+- **Claude Code, not Kiro.** The first push to the public repo ran CI for the first time; three jobs failed.
+  - ui: `pnpm/action-setup` found no pnpm version. `apps/graveyard/package.json` now pins
+    `packageManager: pnpm@12.16.1` (as `e2e/` already did). The job also called a `pnpm lint` script
+    that never existed; it now runs `check:types`, the unit tests, typecheck and build.
+  - e2e: both pnpm lockfiles lacked the `packageManagerDependencies` section pnpm 12 writes, so
+    `--frozen-lockfile` refused them. Regenerated with `pnpm install`; no dependency versions changed.
+  - python: Bandit flagged `assert` (B101), used only for mypy type narrowing, so B101 is skipped in
+    `pyproject.toml`. Three other findings are false positives and carry a `# nosec <rule>` with the
+    reason: jinja2 autoescape off for Python source (B701), `dict.get` on a variable named `requests`
+    (B113), and the subprocess import (B404).
+- Verified locally: Bandit, ruff, the contracts check, the redaction verifier, UI unit 108/108,
+  `check:types`, typecheck, build, and frozen installs in both pnpm projects.

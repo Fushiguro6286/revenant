@@ -52,12 +52,13 @@ jobs:
         if: hashFiles('apps/graveyard/package.json') != ''
         with:
           node-version: 22
-      - name: Lint, type-check, build
+      - name: Contract types, unit tests, type-check, build
         if: hashFiles('apps/graveyard/package.json') != ''
         working-directory: apps/graveyard
         run: |
           pnpm install --frozen-lockfile
-          pnpm lint
+          pnpm check:types
+          pnpm test
           pnpm typecheck
           pnpm build
 

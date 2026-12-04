@@ -65,3 +65,5 @@ files = ["packages/necro/src", "services/api/revenant_api"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv", "node_modules"]
+# B101: asserts here narrow types for mypy; no guard or validation relies on them
+skips = ["B101"]

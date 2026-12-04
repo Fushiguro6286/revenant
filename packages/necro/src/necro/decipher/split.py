@@ -65,7 +65,7 @@ def pair_http(train: Train) -> list[HttpPair]:
             requests.setdefault(pid, e)
         else:
             responses.setdefault(pid, e)
-    return [HttpPair(pid, requests.get(pid), responses.get(pid)) for pid in order]
+    return [HttpPair(pid, requests.get(pid), responses.get(pid)) for pid in order]  # nosec B113 - `requests` is a dict of captured requests, not the HTTP library
 
 
 def group_mqtt_by_topic(train: Train) -> dict[str, list[MqttEvent]]:
