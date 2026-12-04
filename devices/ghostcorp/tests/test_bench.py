@@ -56,8 +56,9 @@ def _truth(spec: ProtocolSpec) -> list[tuple[str, str, str | None]]:
     return out
 
 
-def _top_field(spec: ProtocolSpec) -> str:
-    return spec.token_field if spec.nesting_depth == 1 else spec.nesting_key
+def _token_path(spec: ProtocolSpec) -> str:
+    """The cloud wraps the payload depth-1 times in nesting_key; the token is the nested leaf."""
+    return "body." + ".".join([*[spec.nesting_key] * (spec.nesting_depth - 1), spec.token_field])
 
 
 def grave_for(
@@ -103,7 +104,7 @@ def grave_for(
     )
     if reg is not None and with_rule:
         rule = register_rule or VolatileRule(
-            kind="volatile", path=f"body.{_top_field(spec)}", format="token", provenance=_PROV
+            kind="volatile", path=_token_path(spec), format="token", provenance=_PROV
         )
         rules.append(
             ResponseRule(request_type=f"mt-{reg.id}", response_type=f"mt-{reg.id}", fields=[rule])
@@ -128,7 +129,7 @@ def test_perfect_grave_scores_one_on_a_known_seed() -> None:
     spec = generate(7)
     s = score(spec, grave_for(spec), time_to_resurrect_ms=5)
     assert (s.template_accuracy, s.field_class_accuracy) == (1.0, 1.0)
-    assert s.replay_pass_rate is None  # Proof of Life does not exist yet: never invented
+    assert s.replay_pass_rate is None  # set by the runner from Proof of Life, never by score()
     assert s.templates_truth == s.templates_inferred == s.templates_matched == len(_truth(spec))
     assert s.time_to_resurrect_ms == 5
 
@@ -179,9 +180,7 @@ def test_placeholder_style_does_not_matter() -> None:
 
 def test_wrong_or_missing_field_class_scores_zero() -> None:
     spec = generate(7)
-    wrong = ConstantRule(
-        kind="constant", path=f"body.{_top_field(spec)}", value="x", provenance=_PROV
-    )
+    wrong = ConstantRule(kind="constant", path=_token_path(spec), value="x", provenance=_PROV)
     for grave in (grave_for(spec, register_rule=wrong), grave_for(spec, with_rule=False)):
         s = score(spec, grave, time_to_resurrect_ms=0)
         assert (s.fields_scored, s.fields_correct, s.field_class_accuracy) == (1, 0, 0.0)
@@ -255,7 +254,9 @@ def test_report_lists_errors_and_shows_targets_even_when_missed() -> None:
     assert t.met is False and rows["field_class_accuracy"].met is False
     assert rows["replay_pass_rate"].measured is None and rows["replay_pass_rate"].met is None
     assert [e.seed for e in report.errors] == [3]
-    assert report.stages_not_implemented == ["prove", "resurrect"]
+    assert report.stages_run == ["exhume", "decipher", "prove"]
+    assert report.stages_not_implemented == ["resurrect"]
+    assert rows["replay_pass_rate"].target == TARGETS["replay_pass_rate"] == 0.95
     table = render_table(report)
     assert "template_accuracy" in table and ">= 90%" in table and "MISSED" in table
     assert "seed 3" in table and "not measured" in table
@@ -273,3 +274,12 @@ def test_report_json_is_canonical_and_ascii() -> None:
     assert a == b and a.endswith(b"\n")
     assert a.isascii()
     assert json.loads(a)["report_version"] == 1
+
+
+def test_replay_rate_is_averaged_over_requested_seeds_and_misses_are_shown() -> None:
+    proven = _score(1, 1.0, 1.0).model_copy(update={"replay_pass_rate": 1.0})
+    failed = _score(2, 1.0, 1.0).model_copy(update={"replay_pass_rate": 0.0})
+    report = build_report(seeds=[1, 2], master_seed=1, scores=[proven, failed], errors=[])
+    row = {r.metric: r for r in report.summary}["replay_pass_rate"]
+    assert (row.measured, row.met) == (0.5, False)
+    assert "| replay_pass_rate | >= 95% | 50.0% | MISSED |" in render_table(report)

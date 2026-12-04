@@ -34,7 +34,9 @@ def test_benchmark_runs_the_real_pipeline_and_is_reproducible(tmp_path: Path) ->
 
     assert strip_time(first) == strip_time(second)  # inference + scoring are deterministic
     assert all(0.0 <= s.template_accuracy <= 1.0 for s in first.scores)
-    assert all(s.replay_pass_rate is None for s in first.scores)
+    # Proof of Life ran on every seed: a measured rate, never None or invented
+    assert all(s.replay_pass_rate is not None for s in first.scores)
+    assert all(0.0 <= (s.replay_pass_rate or 0.0) <= 1.0 for s in first.scores)
 
 
 def test_a_failing_seed_is_listed_not_skipped(
@@ -63,3 +65,46 @@ def test_cli_writes_report_and_table(tmp_path: Path) -> None:
     assert code == 0
     BenchmarkReport.model_validate_json(out.read_text("utf-8"))
     assert "| template_accuracy |" in out.with_suffix(".md").read_text("utf-8")
+
+
+def test_field_class_scores_for_every_nesting_depth(tmp_path: Path) -> None:
+    """Regression: field_class_accuracy was 0.00 on every seed.
+
+    The scorer looked for the token at ``body.<nesting_key>`` (the wrapper) and Decipher only
+    classified top-level keys, so a nested token was never found. Both are fixed; this runs the
+    real pipeline on seeds covering nesting depth 1, 2 and 3.
+    """
+    from ghostcorp.spec import generate
+
+    by_depth: dict[int, int] = {}
+    for seed in range(10_000, 10_200):
+        by_depth.setdefault(generate(seed).nesting_depth, seed)
+        if len(by_depth) == 3:
+            break
+    assert set(by_depth) == {1, 2, 3}
+    for depth, seed in sorted(by_depth.items()):
+        outcome = bench.run_seed(seed, tmp_path / "sealed", tmp_path / f"work{depth}")
+        assert not isinstance(outcome, bench.BenchmarkError), outcome
+        assert outcome.fields_scored == 1, depth
+        assert outcome.field_class_accuracy == 1.0, depth
+
+
+def test_replay_and_mqtt_seeds_are_proven_end_to_end(tmp_path: Path) -> None:
+    """Regression: replay_pass_rate was 0 because nothing replayable reached Proof of Life.
+
+    Covers an HTTP-only seed and an HTTP+MQTT seed: app->cloud request types get replay
+    properties, the proof finds the server's sibling mqtt.py, and relays publish to a recorder
+    instead of a broker that does not run in-process.
+    """
+    from ghostcorp.spec import generate
+
+    by_transport: dict[str, int] = {}
+    for seed in range(10_000, 10_200):
+        by_transport.setdefault(generate(seed).transport, seed)
+        if {"http_only", "http_mqtt"} <= set(by_transport):
+            break
+    for transport in ("http_only", "http_mqtt"):
+        seed = by_transport[transport]
+        outcome = bench.run_seed(seed, tmp_path / "sealed", tmp_path / f"work-{transport}")
+        assert not isinstance(outcome, bench.BenchmarkError), outcome
+        assert outcome.replay_pass_rate == 1.0, (transport, seed)

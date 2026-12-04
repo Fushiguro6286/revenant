@@ -53,5 +53,5 @@
   - _Requirements: DEC-7.1, DEC-7.2, DEC-7.3, DEC-6.1_
   - _Properties: PROP-DEC-9_
 
-- [ ] 11. Re-run `make benchmark N=20` and record before/after scores in `docs/benchmark.json` and `docs/EXPERIMENTS.md` (honest numbers, no tuning against sealed truth)
+- [x] 11. Re-run `make benchmark N=20` and record before/after scores in `docs/benchmark.json` and `docs/EXPERIMENTS.md` (honest numbers, no tuning against sealed truth)
   - _Requirements: DEC-2.3, DEC-7.1_

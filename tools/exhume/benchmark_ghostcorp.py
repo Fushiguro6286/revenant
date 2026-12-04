@@ -7,8 +7,10 @@ Model against ``devices/ghostcorp/sealed/<seed>.json``. Seeds come from a master
 (``BENCHMARK_MASTER_SEED``), so a run is reproducible, and nobody tunes against them because they
 are drawn from a range of a million. A seed that fails is listed as an error and counts as 0.
 
-Only the stages that exist run (exhume, decipher). The report says so; nothing is simulated for
-the missing ones (prove, resurrect).
+Stages run: exhume, decipher, prove. Prove renders the Proof of Life package from the Grave Model
+and the held-out events, packages the recipe with the deterministic Epitaph (no LLM) and runs the
+properties with pytest. ``replay_pass_rate`` is the share of replay properties that passed. The
+report says resurrect does not run; nothing is simulated for it.
 """
 
 from __future__ import annotations
@@ -25,12 +27,21 @@ from capture_ghostcorp import run_capture
 from ghostcorp.bench import build_report, load_sealed, render_table, report_json, score
 from ghostcorp.spec import generate, write_sealed
 from necro.capture.io import read_rvc
+from necro.codegen.recipe import package_recipe
 from necro.contracts.api import BenchmarkError, BenchmarkReport, BenchmarkScore
+from necro.contracts.capture import CaptureEvent
+from necro.contracts.grave import GraveModel
+from necro.contracts.proof import Proof
 from necro.decipher import run
+from necro.decipher.split import split
+from necro.epitaph.render import render_epitaph
+from resurrect_ghostcorp import _run_proof_with
 
 ROOT = Path(__file__).resolve().parents[2]
 SEED_RANGE = range(10_000, 1_000_000)
 _MAX_MESSAGE = 400
+#: App commands per captured session. One command leaves nothing held out to replay.
+CAPTURE_COMMANDS = 10
 
 
 def draw_seeds(n: int, master_seed: int) -> list[int]:
@@ -43,11 +54,29 @@ def _fail(seed: int, stage: str, exc: BaseException) -> BenchmarkError:
     return BenchmarkError.model_validate({"seed": seed, "stage": stage, "message": text})
 
 
+def prove_seed(grave: GraveModel, events: list[CaptureEvent], work: Path) -> float:
+    """Proof of Life for one seed: the share of replay properties that passed (0.0 if none ran).
+
+    Generates the server and the proof package from the Grave Model, replays the held-out
+    events against it with pytest and reads the ``proof.json`` the plugin writes.
+    """
+    heldout = list(split(events)[1].events)
+    epitaph = render_epitaph(grave, grave.semantics)
+    recipe = package_recipe(grave, work / "recipes", epitaph=epitaph)
+    # demo profile: derandomized, so the same seed gives the same proof (and the same report)
+    proof_path = _run_proof_with(recipe, grave, epitaph, heldout, "none", "demo")
+    proof = Proof.model_validate_json(proof_path.read_text(encoding="utf-8"))
+    replay = [p for p in proof.properties if p.kind == "replay"]
+    return sum(p.status == "passed" for p in replay) / len(replay) if replay else 0.0
+
+
 def run_seed(seed: int, sealed_dir: Path, work: Path) -> BenchmarkScore | BenchmarkError:
     """Full pipeline for one seed. Never raises: a failure comes back as a BenchmarkError."""
     started = time.monotonic()
     try:
-        result = run_capture(seed, work, work / "maps", owner_attested=True)
+        result = run_capture(
+            seed, work, work / "maps", owner_attested=True, commands=CAPTURE_COMMANDS
+        )
     except Exception as exc:
         return _fail(seed, "exhume", exc)
     try:
@@ -57,10 +86,15 @@ def run_seed(seed: int, sealed_dir: Path, work: Path) -> BenchmarkScore | Benchm
         return _fail(seed, "decipher", exc)
     elapsed_ms = round((time.monotonic() - started) * 1000)
     try:
+        replay = prove_seed(grave, list(events), work / f"proof-{seed}")
+    except Exception as exc:
+        return _fail(seed, "prove", exc)
+    try:
         write_sealed(generate(seed), sealed_dir)  # ZOO-2.3: each seed's truth is on disk
-        return score(
+        scored = score(
             load_sealed(seed, sealed_dir), grave, time_to_resurrect_ms=elapsed_ms, events=events
         )
+        return scored.model_copy(update={"replay_pass_rate": replay})
     except Exception as exc:
         return _fail(seed, "score", exc)
 
@@ -76,7 +110,9 @@ def run_benchmark(n: int, master_seed: int, sealed_dir: Path) -> BenchmarkReport
                 scores.append(outcome)
                 print(
                     f"[{i}/{n}] seed {seed}: templates {outcome.template_accuracy:.2f} "
-                    f"fields {outcome.field_class_accuracy:.2f} {outcome.time_to_resurrect_ms} ms"
+                    f"fields {outcome.field_class_accuracy:.2f} "
+                    f"replay {outcome.replay_pass_rate or 0.0:.2f} "
+                    f"{outcome.time_to_resurrect_ms} ms"
                 )
             else:
                 errors.append(outcome)

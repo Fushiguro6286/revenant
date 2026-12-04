@@ -5,251 +5,252 @@
   "notes": [
     "Errored seeds count as 0 in template and field-class means; they are listed under errors.",
     "Time to resurrect is the mean over scored seeds and covers capture and decipher only.",
-    "Replay pass rate is not measured: Proof of Life is not implemented yet.",
+    "Replay pass rate is the share of replay properties that passed per seed (one property per held-out request type), run against the generated server with the deterministic Epitaph.",
+    "Replay covers held-out HTTP requests only; held-out MQTT traffic is not replayed.",
     "Template truth is limited to sealed endpoints seen in the train split of each capture.",
     "Field-class truth covers the registration response only; MQTT payloads have no Grave rules."
   ],
   "report_version": 1,
   "scores": [
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 40182,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 844
+      "time_to_resurrect_ms": 3641
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 165078,
       "template_accuracy": 1.0,
-      "templates_inferred": 4,
-      "templates_matched": 4,
-      "templates_truth": 4,
-      "time_to_resurrect_ms": 875
+      "templates_inferred": 5,
+      "templates_matched": 5,
+      "templates_truth": 5,
+      "time_to_resurrect_ms": 3672
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 166310,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 891
+      "time_to_resurrect_ms": 3656
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 198572,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 859
+      "time_to_resurrect_ms": 3656
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 200415,
       "template_accuracy": 1.0,
-      "templates_inferred": 4,
-      "templates_matched": 4,
-      "templates_truth": 4,
-      "time_to_resurrect_ms": 859
+      "templates_inferred": 5,
+      "templates_matched": 5,
+      "templates_truth": 5,
+      "time_to_resurrect_ms": 3704
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 355832,
       "template_accuracy": 1.0,
-      "templates_inferred": 4,
-      "templates_matched": 4,
-      "templates_truth": 4,
-      "time_to_resurrect_ms": 890
+      "templates_inferred": 5,
+      "templates_matched": 5,
+      "templates_truth": 5,
+      "time_to_resurrect_ms": 3703
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 425947,
       "template_accuracy": 1.0,
-      "templates_inferred": 4,
-      "templates_matched": 4,
-      "templates_truth": 4,
-      "time_to_resurrect_ms": 875
+      "templates_inferred": 5,
+      "templates_matched": 5,
+      "templates_truth": 5,
+      "time_to_resurrect_ms": 3734
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 470248,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 859
+      "time_to_resurrect_ms": 3672
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 509553,
       "template_accuracy": 1.0,
-      "templates_inferred": 4,
-      "templates_matched": 4,
-      "templates_truth": 4,
-      "time_to_resurrect_ms": 891
+      "templates_inferred": 5,
+      "templates_matched": 5,
+      "templates_truth": 5,
+      "time_to_resurrect_ms": 3641
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 530134,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 859
+      "time_to_resurrect_ms": 3687
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 577720,
       "template_accuracy": 1.0,
-      "templates_inferred": 4,
-      "templates_matched": 4,
-      "templates_truth": 4,
-      "time_to_resurrect_ms": 875
+      "templates_inferred": 5,
+      "templates_matched": 5,
+      "templates_truth": 5,
+      "time_to_resurrect_ms": 3656
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 672343,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 906
+      "time_to_resurrect_ms": 3641
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 699811,
       "template_accuracy": 1.0,
-      "templates_inferred": 4,
-      "templates_matched": 4,
-      "templates_truth": 4,
-      "time_to_resurrect_ms": 907
+      "templates_inferred": 5,
+      "templates_matched": 5,
+      "templates_truth": 5,
+      "time_to_resurrect_ms": 3719
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 713931,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 890
+      "time_to_resurrect_ms": 3688
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 747903,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 844
+      "time_to_resurrect_ms": 3610
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 814949,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 875
+      "time_to_resurrect_ms": 3703
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 825642,
       "template_accuracy": 1.0,
-      "templates_inferred": 4,
-      "templates_matched": 4,
-      "templates_truth": 4,
-      "time_to_resurrect_ms": 875
+      "templates_inferred": 5,
+      "templates_matched": 5,
+      "templates_truth": 5,
+      "time_to_resurrect_ms": 3672
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 830279,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 844
+      "time_to_resurrect_ms": 3625
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 866984,
       "template_accuracy": 1.0,
-      "templates_inferred": 4,
-      "templates_matched": 4,
-      "templates_truth": 4,
-      "time_to_resurrect_ms": 875
+      "templates_inferred": 5,
+      "templates_matched": 5,
+      "templates_truth": 5,
+      "time_to_resurrect_ms": 3671
     },
     {
-      "field_class_accuracy": 0.0,
-      "fields_correct": 0,
+      "field_class_accuracy": 1.0,
+      "fields_correct": 1,
       "fields_scored": 1,
-      "replay_pass_rate": null,
+      "replay_pass_rate": 1.0,
       "seed": 971149,
       "template_accuracy": 1.0,
       "templates_inferred": 2,
       "templates_matched": 2,
       "templates_truth": 2,
-      "time_to_resurrect_ms": 891
+      "time_to_resurrect_ms": 3718
     }
   ],
   "seeds": [
@@ -275,12 +276,12 @@
     814949
   ],
   "stages_not_implemented": [
-    "prove",
     "resurrect"
   ],
   "stages_run": [
     "exhume",
-    "decipher"
+    "decipher",
+    "prove"
   ],
   "summary": [
     {
@@ -291,21 +292,21 @@
       "target": 0.9
     },
     {
-      "measured": 0.0,
-      "met": false,
+      "measured": 1.0,
+      "met": true,
       "metric": "field_class_accuracy",
       "note": "",
       "target": 0.85
     },
     {
-      "measured": null,
-      "met": null,
+      "measured": 1.0,
+      "met": true,
       "metric": "replay_pass_rate",
-      "note": "Proof of Life not implemented",
-      "target": null
+      "note": "",
+      "target": 0.95
     },
     {
-      "measured": 874.2,
+      "measured": 3673.45,
       "met": null,
       "metric": "time_to_resurrect_ms",
       "note": "capture + decipher only",

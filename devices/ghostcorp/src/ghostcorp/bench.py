@@ -16,8 +16,10 @@ Scoring rules (all deterministic):
   the registration response, whose token changes on every registration (class ``volatile``). Each
   truth field counts once and is correct only when the Grave Model assigns that exact class.
   MQTT payload fields are not scored because the Grave Model has no rules for them.
-* **Replay pass rate** needs Proof of Life, which does not exist yet. It is ``None``, never a
-  number made up to fill the table.
+* **Replay pass rate** comes from Proof of Life (set by the benchmark runner, not by ``score``):
+  the share of the replay properties rendered from the held-out events that pass against the
+  generated server. ``score`` leaves it ``None``; a seed that was not proven is never given a
+  made-up number.
 """
 
 from __future__ import annotations
@@ -39,7 +41,11 @@ from necro.contracts.grave import GraveModel
 from ghostcorp.spec import ProtocolSpec
 
 #: ZOO-4.4: the targets reported next to the measured values.
-TARGETS: dict[str, float] = {"template_accuracy": 0.90, "field_class_accuracy": 0.85}
+TARGETS: dict[str, float] = {
+    "template_accuracy": 0.90,
+    "field_class_accuracy": 0.85,
+    "replay_pass_rate": 0.95,
+}
 
 _PLACEHOLDER = re.compile(r"\{[^}]*\}|<[^>]*>")
 _Key = tuple[str, str, str]  # (transport, normalized template, method or "")
@@ -87,7 +93,9 @@ def _inferred_keys(grave: GraveModel) -> set[_Key]:
 def _register_class(spec: ProtocolSpec, grave: GraveModel) -> str | None:
     """The class the Grave Model gives the registration response's variable field."""
     register = _key("http", spec.register_endpoint.path, spec.register_endpoint.method)
-    top = spec.token_field if spec.nesting_depth == 1 else spec.nesting_key
+    # The cloud wraps the payload depth-1 times in nesting_key, so the token is a nested leaf.
+    wrappers = [spec.nesting_key] * (spec.nesting_depth - 1)
+    leaf = "body." + ".".join([*wrappers, spec.token_field])
     endpoint_ids = {
         e.id for e in grave.endpoints if _key(e.transport, e.template, e.method) == register
     }
@@ -96,7 +104,7 @@ def _register_class(spec: ProtocolSpec, grave: GraveModel) -> str | None:
         if rule.response_type not in message_ids:
             continue
         for fld in rule.fields:
-            if fld.path == f"body.{top}":
+            if fld.path == leaf:
                 return fld.kind
     return None
 
@@ -147,7 +155,9 @@ def load_sealed(seed: int, sealed_dir: Path) -> ProtocolSpec:
 _NOTES = [
     "Errored seeds count as 0 in template and field-class means; they are listed under errors.",
     "Time to resurrect is the mean over scored seeds and covers capture and decipher only.",
-    "Replay pass rate is not measured: Proof of Life is not implemented yet.",
+    "Replay pass rate is the share of replay properties that passed per seed (one property per "
+    "held-out request type), run against the generated server with the deterministic Epitaph.",
+    "Replay covers held-out HTTP requests only; held-out MQTT traffic is not replayed.",
     "Template truth is limited to sealed endpoints seen in the train split of each capture.",
     "Field-class truth covers the registration response only; MQTT payloads have no Grave rules.",
 ]
@@ -190,11 +200,11 @@ def build_report(
         summary=[
             row("template_accuracy", template),
             row("field_class_accuracy", field),
-            row("replay_pass_rate", replay, "" if replays else "Proof of Life not implemented"),
+            row("replay_pass_rate", replay, "" if replays else "no seed was proven"),
             row("time_to_resurrect_ms", seconds, "capture + decipher only"),
         ],
-        stages_run=["exhume", "decipher"],
-        stages_not_implemented=["prove", "resurrect"],
+        stages_run=["exhume", "decipher", "prove"],
+        stages_not_implemented=["resurrect"],
         notes=list(_NOTES),
     )
 

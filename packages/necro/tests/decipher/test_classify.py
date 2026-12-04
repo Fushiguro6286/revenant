@@ -195,3 +195,25 @@ def test_noise_fields_are_never_constant(
 
     assert rule.kind in ("volatile", "unknown")
     assert rule.kind != "constant"
+
+
+def test_nested_response_fields_are_classified_at_their_leaf_path() -> None:
+    """Regression (field-class accuracy 0%): a nested value was lumped into one top-level rule."""
+    from necro.decipher import classify
+
+    pairs = _make_pairs([{}], [{"outer": {"inner": {"token": "<TOKEN_1>"}, "ok": True}}])
+    rules = {r.path: r for r in classify(pairs, {})}
+    assert set(rules) == {"body.outer.inner.token", "body.outer.ok"}
+    assert rules["body.outer.ok"].kind == "constant"
+    # One observation cannot show variation; the redactor typed it as a token:
+    # volatile, low confidence.
+    token = rules["body.outer.inner.token"]
+    assert token.kind == "volatile" and token.format == "token"
+    assert token.provenance.confidence < 0.6
+
+
+def test_a_repeated_token_placeholder_is_constant() -> None:
+    from necro.decipher import classify
+
+    pairs = _make_pairs([{}, {}], [{"t": "<TOKEN_1>"}, {"t": "<TOKEN_1>"}])
+    assert _rule_for(classify(pairs, {}), "body.t").kind == "constant"

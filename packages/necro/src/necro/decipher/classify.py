@@ -33,6 +33,7 @@ _HEX = re.compile(r"(0x)?[0-9a-fA-F]{16,}")
 _B64 = re.compile(r"[A-Za-z0-9+/_-]{16,}={0,2}")
 _TOKEN = re.compile(r"[A-Za-z0-9._~-]{16,}")
 _MIN_ENTROPY = 3.0  # bits per character, for the token format
+_TOKEN_PLACEHOLDER = re.compile(r"<TOKEN_\d+>")  # GRD-4 typed placeholder for a redacted secret
 
 
 @dataclass(frozen=True)
@@ -41,7 +42,7 @@ class _Sample:
     request_id: str
     response_id: str
     request: dict[str, Any]
-    response: dict[str, Any]
+    response: dict[str, Any]  # flattened: nested objects become dotted paths
 
 
 def _key(value: Any) -> str:
@@ -55,6 +56,22 @@ def _object(body: object) -> dict[str, Any] | None:
     return None
 
 
+def _flatten(value: dict[str, Any], prefix: str = "") -> dict[str, Any]:
+    """Nested objects become dotted leaf paths (``{"a": {"b": 1}}`` -> ``{"a.b": 1}``).
+
+    Empty objects, lists and objects with a "." in a key stay leaves, so a path never splits
+    ambiguously.
+    """
+    out: dict[str, Any] = {}
+    for k, v in value.items():
+        key = f"{prefix}{k}"
+        if isinstance(v, dict) and v and not any("." in str(x) for x in v):
+            out.update(_flatten({str(x): y for x, y in v.items()}, f"{key}."))
+        else:
+            out[key] = v
+    return out
+
+
 def _samples(pairs: Sequence[HttpPair]) -> list[_Sample]:
     out: list[_Sample] = []
     for i, p in enumerate(pairs):
@@ -64,7 +81,7 @@ def _samples(pairs: Sequence[HttpPair]) -> list[_Sample]:
         resp = _object(p.response.http.body)
         if req is None or resp is None:
             continue
-        out.append(_Sample(i, p.request.id, p.response.id, req, resp))
+        out.append(_Sample(i, p.request.id, p.response.id, req, _flatten(resp)))
     return out
 
 
@@ -173,6 +190,17 @@ def classify(pairs: Sequence[HttpPair], state: Mapping[str, Sequence[Any]]) -> l
                     )
                     break
 
+        # A lone redacted secret: one observation cannot show variation, but the redactor typed
+        # the value as a token, and tokens are issued per session. Lower confidence.
+        if (
+            rule is None
+            and n == 1
+            and isinstance(values[0], str)
+            and _TOKEN_PLACEHOLDER.fullmatch(values[0])
+        ):
+            rule = VolatileRule(
+                kind="volatile", path=path, format="token", provenance=_prov(samples, 0.5)
+            )
         if rule is None and len(set(keys)) == 1:
             rule = ConstantRule(
                 kind="constant", path=path, value=values[0], provenance=_prov(samples, confidence)
