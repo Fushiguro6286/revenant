@@ -36,6 +36,9 @@ _MAX_PEER_LEN = 253
 _MAX_HEADERS = 64
 
 
+_DRAIN_LIMIT = 1_048_576  # most we read from a rejected oversized body
+
+
 class BodyTooLarge(Exception):  # noqa: N818 - a refusal, not an error condition
     """The request body exceeds ``max_body_bytes``."""
 
@@ -196,6 +199,7 @@ class _Handler(BaseHTTPRequestHandler):
             self._reply(400)
             return
         if length > recorder.max_body_bytes:
+            self._discard(length)
             self._reply(413)
             return
         body = self.rfile.read(length) if length else b""
@@ -209,6 +213,19 @@ class _Handler(BaseHTTPRequestHandler):
             self._reply(507)
             return
         self._reply(503)  # the cloud is dead; nothing useful to say yet
+
+    def _discard(self, length: int) -> None:
+        """Read and drop a modest oversized body so the client sees the 413, not a reset.
+
+        Bodies beyond `_DRAIN_LIMIT` are not read; the connection is closed after the reply.
+        """
+        remaining = min(length, _DRAIN_LIMIT)
+        while remaining > 0:
+            chunk = self.rfile.read(min(remaining, 65536))
+            if not chunk:
+                break
+            remaining -= len(chunk)
+        self.close_connection = True
 
     def _reply(self, status: int) -> None:
         self.send_response(status)
