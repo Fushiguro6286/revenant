@@ -157,6 +157,9 @@ def scan_text(text: str) -> list[tuple[int, str, str]]:
             if (
                 value
                 and not _is_already_placeholder(value)
+                # A field-name mapping such as {"serial": "serial"} (Grave Model param_map)
+                # names a field; it carries no secret.
+                and value != match.group("key")
                 and not (
                     "authorization" in match.group("key").lower()
                     and _BEARER_PLACEHOLDER_RE.fullmatch(value)

@@ -426,3 +426,13 @@ def test_placeholder_values_never_flagged(n: int) -> None:
             encoding="utf-8",
         )
         assert scan_file(f) == []
+
+
+@pytest.mark.prop("PROP-CAP-3")
+def test_field_name_mapping_is_not_a_secret_but_a_real_value_still_is() -> None:
+    """A Grave Model ``param_map`` such as {"serial": "serial"} names a field, not a serial."""
+    from necro.capture.verify import scan_text
+
+    assert scan_text('{"param_map": {"serial": "serial"}}') == []
+    assert scan_text('{"param_map": {"serial": "SN12345678"}}') != []
+    assert scan_text('{"serial": "token"}') != []
