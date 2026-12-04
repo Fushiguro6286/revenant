@@ -94,6 +94,7 @@ def create_app(
     tombs: dict[str, Json] = {t["id"]: deepcopy(t) for t in fixtures.tomb_fixtures()}
     uploads: dict[str, list[Json]] = {}
     resurrected_seeds: set[int] = set()
+    broken_tombs: set[str] = set()  # Break it applied, not yet regenerated (POL-5.1, POL-5.3)
     tomb_adapter = TypeAdapter(Tomb)
 
     # ---- errors: RFC 9457 problem details ----
@@ -201,7 +202,7 @@ def create_app(
         tomb_or_404(tomb_id)
         if not has_fixture_proof(tomb_id):
             raise ApiError(404, "Not proven yet", "No Proof of Life exists for this tomb.")
-        return fixtures.proof_fixture()
+        return fixtures.proof_fixture(broken=tomb_id in broken_tombs)
 
     def start_replay(
         tomb_id: str, script: list[Json], *, seed: int | None, stage: str | None = None
@@ -218,6 +219,7 @@ def create_app(
         if not has_fixture_proof(tomb_id):
             raise ApiError(409, "Nothing to break", "No generated server exists for this tomb.")
         mutation = (body or BreakRequest()).mutation
+        broken_tombs.add(tomb_id)
         return start_replay(
             tomb_id, fixtures.break_script(mutation), seed=tombs[tomb_id].get("seed"), stage="prove"
         )
@@ -227,6 +229,7 @@ def create_app(
         tomb_or_404(tomb_id)
         if not has_fixture_proof(tomb_id):
             raise ApiError(409, "Nothing to regenerate", "No Grave Model exists for this tomb.")
+        broken_tombs.discard(tomb_id)
         return start_replay(
             tomb_id, fixtures.regenerate_script(), seed=tombs[tomb_id].get("seed"), stage="prove"
         )
