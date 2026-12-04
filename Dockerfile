@@ -26,7 +26,9 @@ WORKDIR /app
 COPY pyproject.toml uv.lock ./
 COPY packages/necro/ packages/necro/
 COPY devices/ghostcorp/pyproject.toml devices/ghostcorp/pyproject.toml
-RUN uv sync --frozen --no-dev --group api --no-editable --no-install-package ghostcorp
+# Same for the MCP server member: manifest only, not installed.
+COPY mcp/revenant-mcp/pyproject.toml mcp/revenant-mcp/pyproject.toml
+RUN uv sync --frozen --no-dev --group api --no-editable --no-install-package ghostcorp --no-install-package revenant-mcp
 
 # ---- 3. Runtime ----
 FROM python:3.12-slim AS runtime
@@ -37,6 +39,8 @@ COPY --from=py /app/.venv /app/.venv
 COPY services/api/ services/api/
 COPY contracts/ contracts/
 COPY captures/ captures/
+# /api/zoo/{seed}/score reads this report. Only this file from docs/, never devices/.
+COPY docs/benchmark.json docs/benchmark.json
 COPY --from=ui /src/apps/graveyard/dist /app/ui
 
 ENV PATH="/app/.venv/bin:$PATH" \

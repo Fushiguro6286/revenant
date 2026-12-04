@@ -14,10 +14,14 @@
 **/node_modules
 apps/graveyard/dist
 e2e
-docs
+docs/*
+!docs/benchmark.json
 recipes
 powers
-mcp
+mcp/**
+!mcp/revenant-mcp/
+mcp/revenant-mcp/*
+!mcp/revenant-mcp/pyproject.toml
 tools
 # The hosted demo does not need the simulator or its sealed ground truth: rituals are replayed
 # from contracts/fixtures and services/ never imports devices/ (anti-rigging). Only the
