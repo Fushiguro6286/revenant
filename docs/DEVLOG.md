@@ -1,4 +1,4 @@
-﻿# Devlog
+# Devlog
 
 ## 2026-11-25 · Phase 0: Foundations
 
@@ -83,3 +83,31 @@ after reading kiro.dev docs; open questions are in `docs/KIRO_TODO.md`.
 - **Not verified:** the Docker daemon was not running, so the image was never built or run, and nothing was deployed to AWS. The <3 min ritual test passes only because rituals replay fixtures.
 - **Known gap:** `docs/` is not copied into the image, so `/api/zoo/{seed}/score` returns 404 in the container (it reads `docs/benchmark.json`).
 - Tests: `uv run pytest services/api tools/checks` passes; ruff and mypy strict clean.
+## 2026-12-03 - Deployment gap: benchmark report in the image (Kiro)
+- The Dockerfile now copies only docs/benchmark.json to /app/docs/benchmark.json, where main.py looks for it (parents[3]/docs). .dockerignore changed from docs to docs/* plus !docs/benchmark.json. devices/ and devices/ghostcorp/sealed/ are still excluded.
+- **Verified in Docker (29.9.2):** the first real build failed because the uv workspace also lists `mcp/revenant-mcp` and `.dockerignore` excluded it. The Dockerfile now copies only its `pyproject.toml` and passes `--no-install-package revenant-mcp`; `.dockerignore` keeps only that manifest from `mcp/`. The image builds, `/health` returns 200, and the container has `/app/docs/benchmark.json` and no `/app/devices`.
+- `/api/zoo/{seed}/score` returns 404 until a ritual for that seed has finished. After `POST /api/rituals {seed: 40182}` reached `alive`, it returned 200 with that seed's scores.
+- Resolves the known gap in the Dockerfile entry above.
+## 2026-12-04 - Pre-submission check and three demo fixes (Claude Code)
+- **Claude Code, not Kiro**, ran the full gate and drove the demo app while recording the demo video.
+  It found three bugs that the unit tests missed because they run in fixture mode:
+  1. "Begin ritual" (Graveyard) and "Try a resurrection" (landing) link to `/ritual/new`, but the
+     Ritual screen subscribed to a ritual literally named `new` and got 404, then showed "lost
+     contact with the spirits". The screen now starts a ritual (`POST /api/rituals` with the
+     `tomb` query parameter, default `ghostcorp-specterbulb`) and follows the real id. A tomb with
+     no capture (the Wi-Fi plug, the energy monitor) shows the API's 409 detail.
+  2. A finished ritual showed "reconnecting" forever: the server ends the SSE stream after
+     `ritual.completed`, and EventSource treats that as a dropped connection. The client now
+     closes the stream after `ritual.completed` or `ritual.error` (UI-1.2, UI-2.3).
+  3. Break it did nothing in live mode: `GET /proof` always returned the healthy fixture. The API
+     now serves `proof-broken.json` after a break until Regenerate (POL-5.1, POL-5.3).
+- Tests: new `services/api/tests/test_break_regenerate.py` (failed before the fix) and three e2e
+  checks in `e2e/tests/ritual.spec.ts`. e2e 15/15 (ritual + axe), UI unit 108/108, tsc, ruff,
+  mypy strict and the spec check clean.
+- Full `uv run pytest` (28 min): 583 passed, 1 xfailed, 1 failed. The failure is
+  `test_faithful_server_passes_stateful_machine_for_any_model`: the generated server answered in
+  321 ms against the 200 ms latency rule while the machine was also recording video and running
+  e2e. Hypothesis reports it as flaky (failed once, passed on retry), and the file passes 10/10
+  on its own. The latency limit was not changed. Known limit: the timing property is load-sensitive.
+- `docs/DEVLOG.md` had been re-saved in the Windows ANSI codepage (every `·` became byte 0xB7).
+  It was decoded as cp1252 and written back as UTF-8; no other text changed.

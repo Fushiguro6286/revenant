@@ -20,6 +20,7 @@ commit) once it has been exercised inside Kiro.
 | Power | `powers/revenant/` (`plugin.json`, `mcp.json`, `skills/revenant-ritual`, `skills/revenant-guardrails`) | Packaged Power plus a per-recipe Power emitted by `package_recipe` | Written in the repo; commit `d73bebd` (PWR-4.1, PWR-4.2) | `tools/checks/test_power_package.py`. **Pending:** not yet installed in Kiro |
 | CLI (headless) | `.github/workflows/nightly-reverify.yml` | Optional `kiro-cli chat --v3 --no-interactive` guardrail review; skipped when `KIRO_API_KEY` is unset | Claude Code (Phase 0, skeleton) | **Pending:** no run with `KIRO_API_KEY` yet |
 | Kiro Web | – | **Planned, not done:** generate the Playwright e2e suite (revenant-power task 7, optional) | – | – |
+| Not Kiro: pre-submission fixes | `apps/graveyard/src/api.ts`, `apps/graveyard/src/screens/Ritual.tsx`, `services/api/revenant_api/main.py` (break state), `services/api/tests/test_break_regenerate.py`, `e2e/tests/ritual.spec.ts` | Three demo bugs found while recording the demo video: `/ritual/new` 404, a finished ritual showing "reconnecting", Break it not failing the proof | **Claude Code** (2026-12-04), outside Kiro | `docs/DEVLOG.md` 2026-12-04 entry |
 | Spec-driven vs vibe coding | `docs/EXPERIMENTS.md` (Experiment 2) | **Planned, not done:** HAR importer built both ways. The file does not exist yet | – | – |
 
 Legal framing (GRD-7): the README carries an interoperability / right-to-repair note that states it is not legal advice.
