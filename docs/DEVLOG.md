@@ -124,3 +124,7 @@ after reading kiro.dev docs; open questions are in `docs/KIRO_TODO.md`.
     (B113), and the subprocess import (B404).
 - Verified locally: Bandit, ruff, the contracts check, the redaction verifier, UI unit 108/108,
   `check:types`, typecheck, build, and frozen installs in both pnpm projects.
+- Second CI run: python, ui and secrets green; every e2e test passed (Playwright and Lighthouse), but
+  the job failed in setup-uv's post step on a uv cache lock. Cause: on Linux `lighthouse.mjs` killed only
+  the `sh` wrapper, leaving `uv run uvicorn` alive. The server now starts in its own process group and
+  `stop()` kills the group (Windows still uses `taskkill /T`).

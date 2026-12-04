@@ -8,11 +8,18 @@ import { FIXTURE_TOMB, baseURL, repoRoot, serverCommand, serverEnv } from "../se
 
 const THRESHOLD = Number(process.env.LH_MIN_A11Y ?? 90);
 
-const server = spawn(serverCommand, { cwd: repoRoot, env: serverEnv, shell: true, stdio: "inherit" });
+// detached on POSIX puts the shell and uv/uvicorn in one process group, so stop() can kill them all
+const server = spawn(serverCommand, {
+  cwd: repoRoot,
+  env: serverEnv,
+  shell: true,
+  stdio: "inherit",
+  detached: process.platform !== "win32",
+});
 const stop = () => {
   if (process.platform === "win32" && server.pid) {
     spawnSync("taskkill", ["/pid", String(server.pid), "/T", "/F"], { stdio: "ignore" });
-  } else server.kill();
+  } else if (server.pid) process.kill(-server.pid, "SIGTERM");
 };
 
 async function waitHealthy() {
