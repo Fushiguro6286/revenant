@@ -78,3 +78,29 @@ def test_cli_without_flag_refuses_when_not_interactive(
     monkeypatch.setattr("sys.stdin", io.StringIO(""))  # not a tty
     assert cg.main(["--out", str(tmp_path / "x")]) == 2
     assert not (tmp_path / "x").exists()
+
+
+def test_each_app_command_is_its_own_pair_and_some_traffic_is_held_out(tmp_path: Path) -> None:
+    """Regression: every app command shared one pair id, so nothing was held out to replay.
+
+    The cloud derived the id from a clock with ~16 ms resolution on Windows, and all requests
+    were sorted before all responses, so the train/held-out split could never cut between them.
+    """
+    from necro.contracts.capture import HttpEvent
+    from necro.decipher.split import split
+
+    result = cg.run_capture(7, tmp_path, maps_dir=tmp_path / "m", owner_attested=True, commands=4)
+    _, events = read_rvc(result.path)
+    app = [e for e in events if isinstance(e, HttpEvent) and e.direction == "app->cloud"]
+    assert len({e.http.pair_id for e in app}) == len(app) == 4
+    # each command's response comes before the next command's request
+    order = [(e.direction, e.http.pair_id) for e in events if isinstance(e, HttpEvent)]
+    requests = [(i, pid) for i, (d, pid) in enumerate(order) if d == "app->cloud"]
+    for (_, pid), (next_request, _) in zip(requests, requests[1:], strict=False):
+        assert order.index(("cloud->app", pid)) < next_request, pid
+    assert len(split(events)[1]) > 0
+
+
+def test_capture_rejects_zero_commands(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="at least 1"):
+        cg.run_capture(7, tmp_path, owner_attested=True, commands=0)

@@ -52,6 +52,7 @@ class _CloudState:
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
+        self._app_pairs = 0
         # device_id → token
         self._devices: dict[str, str] = {}
         # device_id → last known state payload
@@ -62,6 +63,12 @@ class _CloudState:
         self._cmd_events: dict[str, threading.Event] = {}
         # ack_received per device_id
         self._ack_events: dict[str, threading.Event] = {}
+
+    def next_app_pair_id(self) -> str:
+        """A pair id that is unique per app request (a clock-derived id collides on Windows)."""
+        with self._lock:
+            self._app_pairs += 1
+            return f"papp{self._app_pairs:05d}"
 
     def register(self, device_id: str, token: str) -> None:
         with self._lock:
@@ -235,7 +242,7 @@ class GhostCorpCloud:
                     spec.command_endpoint.path.split("{device_id}")[-1].rstrip("/")
                 ):
                     body = self._read_body()
-                    pair_id = f"papp{int(time.monotonic_ns() % 100000):05d}"
+                    pair_id = state.next_app_pair_id()
                     if recorder:
                         recorder.record_http(
                             "app->cloud",

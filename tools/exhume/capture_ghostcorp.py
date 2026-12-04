@@ -72,12 +72,20 @@ def _parse(lines: list[str]) -> list[CaptureEvent]:
 
 
 def _canonical(events: list[CaptureEvent]) -> list[CaptureEvent]:
-    # sorted() is stable, so identical records (device and cloud both log a publish) keep order
-    return sorted(events, key=_rank)
+    # Two components log the same publish (cloud at QoS 1, broker relay at QoS 0) from different
+    # threads, so arrival order is a race. QoS breaks the tie; sorted() is stable for the rest.
+    def key(event: CaptureEvent) -> tuple[int, int]:
+        qos = event.mqtt.qos if isinstance(event, MqttEvent) and event.mqtt.qos is not None else 0
+        return (_rank(event), -qos)
+
+    return sorted(events, key=key)
 
 
-def _run_session(seed: int) -> tuple[list[CaptureEvent], list[str]]:
-    """Run register -> heartbeat -> one app command -> ack against a fresh simulator."""
+def _run_session(seed: int, commands: int = 1) -> tuple[list[CaptureEvent], list[str]]:
+    """Run register -> heartbeat -> ``commands`` app commands -> ack against a fresh simulator.
+
+    The commands cycle through ``default_actions`` (the owner pressing the app's buttons).
+    """
     spec = generate(seed)
     determinism.make_deterministic(seed)
     recorder = CaptureRecorder()
@@ -114,13 +122,19 @@ def _run_session(seed: int) -> tuple[list[CaptureEvent], list[str]]:
             raise RuntimeError(f"seed {seed}: no heartbeat")
         time.sleep(_SETTLE_S)
         phase1 = len(recorder.lines())
+        marks = [phase1]  # line counts that end a phase: registration, then each command
 
         device_id = device._device_id  # the owner knows the serial printed on the device
         token = device._token
-        script(spec, base_url, device_id, default_actions(spec)[:1], token=token)
-        if spec.transport == "http_mqtt" and not device.ack_sent.wait(timeout=_WAIT_S):
-            raise RuntimeError(f"seed {seed}: no ack")
-        time.sleep(_SETTLE_S)
+        base = default_actions(spec)
+        actions = [base[i % len(base)] for i in range(commands)] if base else []
+        for action in actions:  # one command at a time, so the log order of each is settled
+            device.ack_sent.clear()
+            script(spec, base_url, device_id, [action], token=token)
+            if spec.transport == "http_mqtt" and not device.ack_sent.wait(timeout=_WAIT_S):
+                raise RuntimeError(f"seed {seed}: no ack")
+            time.sleep(_SETTLE_S)
+            marks.append(len(recorder.lines()))
     finally:
         stop.set()
         device.stop()
@@ -130,7 +144,10 @@ def _run_session(seed: int) -> tuple[list[CaptureEvent], list[str]]:
         determinism.reset()
 
     lines = recorder.lines()[1:]  # drop the simulator's own header; we write ours
-    events = _canonical(_parse(lines[: phase1 - 1])) + _canonical(_parse(lines[phase1 - 1 :]))
+    cuts = [0, *(m - 1 for m in marks[:-1]), len(lines)]
+    events = [
+        e for a, b in zip(cuts, cuts[1:], strict=False) for e in _canonical(_parse(lines[a:b]))
+    ]
     secrets = [s for s in (device_id, token) if s]
     return events, secrets
 
@@ -160,13 +177,16 @@ def run_capture(
     maps_dir: Path | None = None,
     *,
     owner_attested: bool = False,
+    commands: int = 1,
 ) -> CaptureResult:
     """Run GhostCorp for *seed* and write ``<out_dir>/ghostcorp-seed<seed>.rvc.jsonl``.
 
     Raises ``CaptureRefused`` without owner attestation or while DEMO_MODE is on (CAP-5).
     """
     require_capture_allowed(owner_attested)
-    events, secrets = _run_session(seed)
+    if commands < 1:
+        raise ValueError("commands must be at least 1")
+    events, secrets = _run_session(seed, commands)
     events = _normalise(events)
 
     redactor = Redactor()

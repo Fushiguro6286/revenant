@@ -30,9 +30,9 @@
 - [x] 7. Annotations: CLI prompt and API field attach a note to the next event
   - _Requirements: CAP-2.4_
 
-- [ ] 8. Sealed Tomb detection
+- [x] 8. Sealed Tomb detection
   - [x] 8.1 Write PROP-CAP-4 as a failing test, then implement `entropy` and `classify_payload`
-  - [ ] 8.2 Detect device TLS handshake aborts in the addon and seal with `tls_validation`
+  - [x] 8.2 Detect device TLS handshake aborts in the addon and seal with `tls_validation`
   - [x] 8.3 Emit `tomb.sealed` with a plain-language reason
   - _Requirements: CAP-4.1, CAP-4.2, CAP-4.3, GRD-2_
   - _Properties: PROP-CAP-4_
