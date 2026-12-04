@@ -66,5 +66,5 @@ regenerate: sync ## Rebuild the server from grave.json and re-prove: make regene
 	$(UV) run necro regenerate $(RECIPE)
 dev: ## API + UI with hot reload
 	$(call todo,Phase 4: .kiro/specs/graveyard-ui tasks 1 and 8)
-demo: ## Hosted demo mode locally (no hardware)
-	$(call todo,Phase 4: .kiro/specs/graveyard-ui task 9)
+demo: sync ## Demo mode locally on 127.0.0.1:8000 (no hardware, capture disabled)
+	$(UV) run python tools/run_demo.py

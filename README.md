@@ -16,26 +16,57 @@ bricks. REVENANT is an AI necromancer that writes a new cloud for them:
 Two modes: **Pre-mortem** (save a device's soul while its cloud still answers) and **Post-mortem**
 (reconstruct a dead cloud from the device's own behaviour, labelled lower confidence).
 
-> Status: **Phase 0 (foundations)**. Contracts, specs, steering and CI are in place; feature code
-> lands from Phase 1. Built for Kiroween 2026.
+> Status: hackathon build for Kiroween 2026. The pipeline runs end to end against the GhostCorp
+> simulator (fake vendor, fake device). It has not been tried on a real device. See
+> [docs/SUBMISSION.md](docs/SUBMISSION.md) for what works and the known limits.
 
-## Quick start (developers)
+## Quick start
 
-Requirements: [uv](https://docs.astral.sh/uv/), Git, Docker (for the broker), Node 22+ and pnpm (UI,
-from Phase 4). `make` is optional; every target in the `Makefile` is a single command you can run
-directly.
+Requirements: [uv](https://docs.astral.sh/uv/) and Git. Python 3.12 is installed by uv. Docker is
+needed only for the MQTT broker and the container image; Node 22+ and pnpm only to build the UI.
+`make` is optional: every target in the `Makefile` is one command you can run directly.
 
 ```bash
-make test        # or: uv sync && uv run pytest
+git clone <this repo> revenant && cd revenant
+uv sync
+uv run python tools/run_demo.py     # or: make demo
+curl http://127.0.0.1:8000/health   # {"status":"ok","demo_mode":true,"llm_backend":"replay"}
+```
+
+Demo mode (`DEMO_MODE=1`) is the public-demo configuration. Capture and proxying are disabled
+(GRD-6), the server binds to `127.0.0.1` (GRD-3) and the `replay` LLM backend answers from recorded
+fixtures, so no keys or hardware are needed. Rituals replay events derived from
+`contracts/fixtures` and say so in their own event stream. List the example tombs with
+`curl http://127.0.0.1:8000/api/tombs`.
+
+To see the Graveyard UI, build it once and restart the demo; the same process then serves it at
+`http://127.0.0.1:8000/`:
+
+```bash
+cd apps/graveyard && pnpm install && VITE_FIXTURE_MODE=0 pnpm build
+```
+
+Other commands:
+
+```bash
+make test        # or: uv run pytest
 make check       # lint + mypy --strict + tests
 make specs       # requirement/property ids consistent across .kiro/specs
 make contracts   # regenerate JSON Schemas from the pydantic models
+make benchmark N=20   # blind Ghost Zoo benchmark, writes docs/benchmark.json and .md
+make resurrect SEED=7 # full ritual for one simulated device
 docker compose up -d mosquitto
 ```
 
-Copy `.env.example` to `.env` for local settings. No secrets are needed for tests; the `replay` LLM
-backend runs offline.
+Copy `.env.example` to `.env` for local settings. No secrets are needed for tests or the demo.
+Container build and deploy notes: [docs/DEPLOY.md](docs/DEPLOY.md).
 
+## Benchmark
+
+Blind Ghost Zoo run, 20 seeds, master seed 20240 (details in [docs/benchmark.md](docs/benchmark.md)):
+template accuracy 100%, field-class accuracy 100%, replay pass rate 100% against targets of 90%,
+85% and 95%. The scorer reads the sealed ground truth; inference never does. The simulator is ours,
+so this shows the pipeline works on GhostCorp variants, not on real vendors.
 ## Repository map
 
 | Path | What |
@@ -43,10 +74,10 @@ backend runs offline.
 | `.kiro/` | Kiro steering, specs (one per feature), hooks, agents, MCP settings |
 | `contracts/` | JSON Schemas, OpenAPI and fixtures (contract-first) |
 | `packages/necro/` | Python core (capture, redaction, inference, codegen, proof) |
-| `services/api/` | FastAPI orchestrator (Phase 4) |
-| `apps/graveyard/` | React UI (Phase 4) |
-| `devices/ghostcorp/` | GhostCorp simulator and Ghost Zoo (Phase 1) |
-| `docs/` | Kiro usage, experiments, devlog, architecture, prior art |
+| `services/api/` | FastAPI orchestrator and demo server |
+| `apps/graveyard/` | React UI |
+| `devices/ghostcorp/` | GhostCorp simulator and Ghost Zoo |
+| `docs/` | Submission checklist, Kiro usage, experiments, devlog, architecture, benchmark, deploy, prior art |
 
 ## Guardrails
 
