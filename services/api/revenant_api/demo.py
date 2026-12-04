@@ -2,7 +2,8 @@
 
 * Capture and proxy entry points are refused with a 403 problem+json; no listener is started.
 * The LLM backend is forced to ``replay`` unless the keys for the configured one are present.
-* Real and community captures under ``captures/`` are preloaded as tombs (in memory only).
+* Real and community captures under ``captures/`` are preloaded as tombs (in memory only). The
+  API does this in every mode (ZOO-5.1); a file the redaction verifier flags is skipped (GRD-4).
 * GhostCorp runs in-process through an optional plug-in named by ``DEMO_SIMULATOR``
   (``package.module:factory``). The plug-in lives outside ``services/``; this module only loads it
   by name with importlib, so the anti-rigging rule (nothing in services/ touches the simulator
@@ -16,6 +17,8 @@ import re
 from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any, Protocol
+
+from necro.capture.verify import scan_text
 
 from .settings import LlmBackend, Settings
 
@@ -81,7 +84,10 @@ def preload_captures(
             try:
                 if path.stat().st_size > MAX_PRELOAD_BYTES:
                     continue
-                header, _events = parse(path.read_bytes())
+                raw = path.read_bytes()
+                if scan_text(raw.decode("utf-8", errors="replace")):
+                    continue  # not redacted: never shown (GRD-4)
+                header, _events = parse(raw)
             except Exception:  # noqa: BLE001, S112 - a bad sample must not stop the demo
                 continue
             stem = re.sub(r"[^a-z0-9]+", "-", path.name.removesuffix(".rvc.jsonl").lower())

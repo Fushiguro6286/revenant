@@ -64,7 +64,11 @@ def _fixture_tomb_ids() -> set[str]:
     return {t["id"] for t in fixtures.tomb_fixtures()}
 
 
-def create_app(settings: Settings | None = None, ui_dist: Path | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    ui_dist: Path | None = None,
+    captures_root: Path | None = None,
+) -> FastAPI:
     cfg = settings or load_settings()
     backend = demo.effective_backend(cfg, os.environ)
     simulator = demo.load_simulator(os.environ) if cfg.demo_mode else None
@@ -341,26 +345,25 @@ def create_app(settings: Settings | None = None, ui_dist: Path | None = None) ->
         tombs[tomb_id] = tomb
         return tomb
 
-    if cfg.demo_mode:
-        for source, tomb_id, header in demo.preload_captures(
-            Path(__file__).resolve().parents[3] / "captures", parse_capture
-        ):
-            tombs.setdefault(
-                tomb_id,
-                tomb_adapter.dump_python(
-                    tomb_adapter.validate_python(
-                        {
-                            "id": tomb_id,
-                            "label": header.device_label[:80],
-                            "vendor": header.vendor[:80],
-                            "model": header.model[:80],
-                            "source": source,
-                            "state": "living" if header.mode == "pre-mortem" else "dead",
-                        }
-                    ),
-                    mode="json",
+    # ZOO-5.1: real and community slots are listed like GhostCorp tombs, in every mode.
+    slots_root = captures_root or Path(__file__).resolve().parents[3] / "captures"
+    for source, tomb_id, header in demo.preload_captures(slots_root, parse_capture):
+        tombs.setdefault(
+            tomb_id,
+            tomb_adapter.dump_python(
+                tomb_adapter.validate_python(
+                    {
+                        "id": tomb_id,
+                        "label": header.device_label[:80],
+                        "vendor": header.vendor[:80],
+                        "model": header.model[:80],
+                        "source": source,
+                        "state": "living" if header.mode == "pre-mortem" else "dead",
+                    }
                 ),
-            )
+                mode="json",
+            ),
+        )
 
     if ui_dist is not None and (ui_dist / "index.html").is_file():
         _mount_ui(app, ui_dist.resolve())
