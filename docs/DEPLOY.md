@@ -59,5 +59,21 @@ to the public demo unless you intend it to call a live model; `/health` then rep
 
 ## Status
 
-Written and checked by tests only. The image has not been built and nothing has been deployed
-from this repository's history.
+The image builds and runs locally (Docker 29.9.2, see DEVLOG). It has not been deployed to App
+Runner. The static fixture-mode demo below is deployed on Vercel (2026-12-04).
+
+## Hosted static demo (Vercel)
+
+The public link in the README, https://revenant-graveyard.vercel.app, is the Graveyard UI built in
+fixture mode: a static site that replays `contracts/fixtures` in the browser, with no API, capture
+or model calls. `apps/graveyard/public/vercel.json` rewrites every path to `index.html` so deep
+links work. Build locally (the build reads `contracts/fixtures` from the repo root) and deploy the
+output:
+
+```
+cd apps/graveyard
+pnpm build                     # fixture mode is the default
+vercel deploy dist --prod --yes --project revenant-graveyard
+```
+
+Only the recorded ritual (seed 7) is available there; the container above serves every seed.

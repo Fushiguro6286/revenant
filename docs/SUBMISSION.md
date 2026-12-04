@@ -25,12 +25,14 @@ Last checked against the working tree on 2026-12-03.
   The command `python -m revenant_api` alone does not work in a fresh copy because the API
   package is not installed; `tools/run_demo.py` adds it to the path.
 - [x] **How to run demo mode** is in the README quick start and `docs/DEPLOY.md` (container).
+- [x] **Hosted demo:** https://revenant-graveyard.vercel.app (static, fixture mode, seed 7 only;
+  `docs/DEPLOY.md`). README has screenshots of every screen.
 - [x] **Benchmark results** in `docs/benchmark.md` and `docs/benchmark.json`, summarised in the
   README. 20 blind Ghost Zoo seeds, master seed 20240: template accuracy 100% (target 90%),
   field-class accuracy 100% (target 85%), replay pass rate 100% (target 95%), mean time 3.7 s for
   capture, decipher and prove. Reproduce with `make benchmark N=20`.
 - [x] **Kiro usage summary** (below). It repeats only what `docs/KIRO_USAGE.md` records.
-- [ ] **Demo video.** Link: _TODO: add the URL once the video is recorded and uploaded._
+- [ ] **Demo video.** Link: https://youtu.be/eGaElOkNQYk (uploaded; still private until set to Public).
 - [x] **Known limits** (below).
 - [x] **Test suite.** The six GRD-4 prompt-gate failures are fixed: the verifier flagged the Grave
   Model relay mapping `"param_map": {"serial": "serial"}` as a secret. A value equal to its own key

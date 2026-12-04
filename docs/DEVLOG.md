@@ -128,3 +128,12 @@ after reading kiro.dev docs; open questions are in `docs/KIRO_TODO.md`.
   the job failed in setup-uv's post step on a uv cache lock. Cause: on Linux `lighthouse.mjs` killed only
   the `sh` wrapper, leaving `uv run uvicorn` alive. The server now starts in its own process group and
   `stop()` kills the group (Windows still uses `taskkill /T`).
+## 2026-12-04 - Hosted demo on Vercel and README screenshots (Claude Code)
+- **Claude Code, not Kiro.** Deployed the Graveyard UI in fixture mode as a static site:
+  https://revenant-graveyard.vercel.app. It replays the recorded seed-7 ritual in the browser and
+  labels every screen `LLM backend: replay (recorded, not live)`; no API, capture or model calls.
+  `apps/graveyard/public/vercel.json` adds the SPA rewrite so deep links load.
+- Chose a static build over hosting the FastAPI container on serverless functions: ritual state
+  lives in process memory, and serverless instances do not share it.
+- README gained a "See it" section with eight Playwright screenshots (`docs/images/`) taken from the
+  local build. The same script then loaded every route on the live URL: no page errors, all 200.
